@@ -1,0 +1,22 @@
+CHRISTMAS CHAOS · GUÍA DE ANIMACIÓN
+Abre dist/assets y adjunta a la IA la imagen indicada en cada apartado. Genera una sola acción por petición. Copia el bloque común y añade la acción elegida. Conserva los originales. Las hojas se integrarán en una próxima revisión del juego.
+
+BLOQUE COMÚN
+Usa el PNG adjunto como modelo exacto del personaje. Dibuja una hoja de animación 2D con ocho poses consecutivas diferentes, de izquierda a derecha y de arriba abajo. Cuadrícula invisible de 4 columnas y 2 filas, lienzo de 2048 × 1024 píxeles, celdas cuadradas de 512. Fondo realmente transparente. Cámara lateral fija, mismo tamaño y eje central en cada celda. Apoyo a 460 px desde el borde superior de cada celda. Reserva 8 % de margen, incluso en las poses extremas. Conserva los contornos de tinta, la textura de acuarela, los colores y las proporciones. Cuerpo entero, sin recortes, sin texto, sin cuadrícula visible, sin suelo, sin efectos ni proyectiles. Usa arcos naturales y movimientos secundarios con retraso. No repitas dibujos idénticos.
+
+PRIORIDAD 1 · ginger.png
+ginger_run.png — Carrera en bucle hacia la derecha sin desplazamiento lateral. Contacto del pie derecho, compresión, paso, vuelo, contacto izquierdo, compresión, paso y vuelo. Bufanda ondulante. Mantén el bastón horizontal.
+ginger_shoot.png — Hacia la derecha. Levanta el bastón con las dos manos, apunta, aprieta los ojos, retrocede con el torso, recupera el equilibrio y vuelve a apuntar. Mantén las botas plantadas.
+ginger_jump.png — Hacia la derecha. Flexión, impulso, despegue, subida, cima, caída, aterrizaje y recuperación. Dibuja las poses alrededor del mismo pivote. El juego se encargará de la altura.
+
+PRIORIDAD 2 · Un ataque por jefe. Todos miran a la izquierda.
+snowman.png → snowman_attack.png — Escarcha levanta un puño, carga nieve detrás de la cabeza, gira el torso y lanza hacia la izquierda en la sexta pose. Su sombrero se inclina y vuelve a asentarse.
+pine.png → pine_attack.png — Don Abeto hunde las raíces, flexiona las ramas, alza ambos puños y golpea el suelo en la sexta pose. Sus adornos oscilan y recupera la postura.
+nutcracker.png → nutcracker_attack.png — General Cascabel aprieta la mandíbula, lleva un brazo atrás, abre la compuerta del pecho en la sexta pose y la cierra. Giran los engranajes. Invierte la orientación de la referencia para que mire a la izquierda.
+jack.png → jack_attack.png — Bufón Resorte se comprime en su caja, deja asomar los ojos, se estira de golpe a la izquierda en la sexta pose y rebota. Mantén fija la caja.
+krampus.png → krampus_attack.png — Krampus se encorva, abre el saco, levanta la garra y extiende los dedos hacia la izquierda en la sexta pose. La barba y los cascabeles continúan el movimiento.
+
+PRIORIDAD 3 · Fondo para el cuarto acto
+theatre.webp — Ilustra un escenario de teatro de juguetes navideño de 1920 × 1080, vista lateral, estilo acuarela de animación de los años 30. Cortinas de terciopelo burdeos a los lados, guirnaldas ámbar y palcos de madera tallada. Deja el centro despejado, la tarima horizontal al 85 % de la altura, poca luminosidad detrás de los personajes. Sin figuras, texto ni interfaz.
+
+Si la IA falla con la cuadrícula, envía los ocho PNG individuales numerados 01 a 08. Primero prueba la carrera de Ginger. Comprueba que las piernas alternan y que la bufanda y las botas nunca cruzan a otra celda.
