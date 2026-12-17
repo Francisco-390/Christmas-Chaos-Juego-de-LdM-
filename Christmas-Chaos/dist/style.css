@@ -18,7 +18,14 @@
 #progress{height:3px;background:#ffc672;margin-top:24px}
 .choices{grid-template-columns:repeat(5,1fr);gap:10px}.panel.wide{max-width:1140px}
 .level img{object-fit:contain;background:radial-gradient(#587665,#11282e);padding:5px;height:20vh}.level h3{font-size:1.15rem}.level>div{min-height:110px}
-#track{height:72px;margin:2rem 0;background:#0b2833;border:2px solid #deb566;position:relative;border-radius:8px}
-#target,#needle{position:absolute;transform:translateX(-50%);height:100%}#target{width:24%;background:#dfa73a88;border-inline:3px solid #ffd268}#needle{color:white;font-size:42px;line-height:68px;text-shadow:0 2px 6px black}#goHome{margin-top:1rem}
 @media(max-width:780px),(max-height:570px){.home{padding:1rem 5%;overflow:auto}.home nav{gap:5px}.home nav button{font-size:14px;padding:.5em}.home .hero-copy{width:70%;margin:auto 0}.choices{display:flex;flex-wrap:wrap;justify-content:center}.level{width:145px}.level>div{min-height:80px}#story article{max-width:78%}#story{overflow:auto;padding:3rem 5%}#story h2{font-size:30px}.home .subtitle{margin:10px 0}.home .primary{min-width:0}}
 @media(max-width:550px){.home .hero-copy{width:100%}.home-art{height:39%;top:6%;right:0}.home h1 span{font-size:12vw}.home h1 strong{font-size:16vw}.home nav{margin-top:15vh}#story article{max-width:100%}#story{background:#082131b8}.pad button{min-width:32px;padding:4px}}
+
+#mini{color:#ffd697}
+#workshop .panel{background:linear-gradient(#142c35ef,#152829fa),url(assets/factory.webp) center/cover}
+#game.playing #top{justify-content:flex-end}
+@media(pointer:coarse){.pad{gap:3px}#touch{left:5px;right:5px}.pad button{padding:4px;min-width:34px}}
+.home{overflow-y:auto}
+.home .hero-copy{margin-block:auto}
+@media(min-height:571px) and (max-height:740px){.home nav button{padding:.49em .85em}.home .subtitle{margin:14px 0}}
+@media(max-height:520px){.panel-screen{align-items:start}.home{padding-top:2.7rem}}
