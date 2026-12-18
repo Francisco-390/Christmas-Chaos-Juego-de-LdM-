@@ -1,0 +1,204 @@
+/* Las dos carreras conservan el mismo reloj al pulsar o soltar J. */
+
+.ginger.idle {
+    background-image: url(assets/idle.webp);
+    background-size: 100% 100%;
+    animation: respira 1.65s ease-in-out infinite;
+    --frames: 1;
+}
+
+.ginger.start {
+    background-image: url(assets/start.webp);
+    background-size: 400% 100%;
+    animation: once 0.12s steps(3) forwards;
+    --frames: 4;
+}
+
+.ginger.run {
+    background-image: url(assets/run.webp);
+    background-size: 1200% 100%;
+    animation: cycle 0.64s steps(12) infinite;
+    --frames: 12;
+}
+
+.ginger.turn {
+    background-image: url(assets/turn.webp);
+    background-size: 300% 100%;
+    animation: once 0.115s steps(2) forwards;
+    --frames: 3;
+}
+
+.ginger.jump {
+    background-image: url(assets/jump.webp);
+    background-size: 400% 100%;
+    animation: once 0.32s steps(3) forwards;
+    --frames: 4;
+}
+
+.ginger.fall {
+    background-image: url(assets/fall.webp);
+    background-size: 300% 100%;
+    animation: once 0.34s steps(2) forwards;
+    --frames: 3;
+}
+
+.ginger.land {
+    background-image: url(assets/land.webp);
+    background-size: 400% 100%;
+    animation: once 0.14s steps(3) forwards;
+    --frames: 4;
+}
+
+.ginger.dash {
+    background-image: url(assets/dash.webp);
+    background-size: 600% 100%;
+    animation: once 0.155s steps(5) forwards;
+    --frames: 6;
+}
+
+.ginger.shoot {
+    background-image: url(assets/shoot.webp);
+    background-size: 600% 100%;
+    animation: cycle 0.39s steps(6) infinite;
+    --frames: 6;
+}
+
+.ginger.runshot {
+    background-image: url(assets/run.webp);
+    background-size: 1200% 100%;
+    animation: cycle 0.64s steps(12) infinite;
+    --frames: 12;
+}
+
+.ginger.airshot {
+    background-image: url(assets/airshot.webp);
+    background-size: 400% 100%;
+    animation: cycle 0.44s steps(4) infinite;
+    --frames: 4;
+}
+
+.ginger.up {
+    background-image: url(assets/up.webp);
+    background-size: 100% 100%;
+    animation: apunta .52s ease-in-out infinite;
+    --frames: 1;
+}
+
+.ginger.diagonal {
+    background-image: url(assets/diagonal.webp);
+    background-size: 100% 100%;
+    animation: apunta .52s ease-in-out infinite;
+    --frames: 1;
+}
+
+.ginger.hurt {
+    background-image: url(assets/hurt.webp);
+    background-size: 500% 100%;
+    animation: once 0.24s steps(4) forwards;
+    --frames: 5;
+}
+
+.ginger.special {
+    background-image: url(assets/special.webp);
+    background-size: 900% 100%;
+    animation: once 0.49s steps(8) forwards;
+    --frames: 9;
+}
+
+.ginger.win {
+    background-image: url(assets/win.webp);
+    background-size: 100% 100%;
+    animation: celebra .62s ease-in-out infinite;
+    --frames: 1;
+}
+
+.ginger.lose {
+    background-image: url(assets/lose.webp);
+    background-size: 500% 100%;
+    animation: once 0.78s steps(4) forwards;
+    --frames: 5;
+}
+
+.ginger.kneel {
+    background-image: url(assets/kneel.webp);
+    background-size: 300% 100%;
+    animation: once 0.12s steps(2) forwards;
+    --frames: 3;
+}
+
+.ginger.crouch {
+    background-image: url(assets/crouch.webp);
+    background-size: 100% 100%;
+    animation: respira 1.18s ease-in-out infinite;
+    --frames: 1;
+}
+
+.ginger.lowshot {
+    background-image: url(assets/lowshot.webp);
+    background-size: 100% 100%;
+    animation: retroceso .13s ease-out infinite;
+    --frames: 1;
+}
+
+.ginger.crawl {
+    background-image: url(assets/crawl.webp);
+    background-size: 100% 100%;
+    animation: pasoBajo .36s ease-in-out infinite;
+    --frames: 1;
+}
+
+.ginger.rise {
+    background-image: url(assets/rise.webp);
+    background-size: 300% 100%;
+    animation: once 0.12s steps(2) forwards;
+    --frames: 3;
+}
+
+
+/* Misma escala aparente al pasar de reposo a la hoja recibida de 2304 × 168. */
+.ginger.run, .ginger.runshot {
+    transform: scale(.765);
+    transform-origin: 50% 90.48%;
+}
+@keyframes respira {
+    50% { transform: scale(1.012,.98) rotate(-.65deg); }
+}
+@keyframes pasoBajo {
+    0%,100% { transform: rotate(-1deg); }
+    30% { transform: translate(2px,-3px) rotate(1deg); }
+    62% { transform: translate(-1px,0) rotate(1.8deg); }
+}
+@keyframes retroceso {
+    30% { transform: translate(-3px,-1px) rotate(-2deg); }
+}
+@keyframes apunta {
+    50% { transform: rotate(-2deg) translateY(-2px); }
+}
+@keyframes celebra {
+    22% { transform: scale(1.04,.93); }
+    52% { transform: translateY(-26px) rotate(-6deg); }
+    85% { transform: scale(1.05,.94); }
+}
+.ginger.dash { transform: skewX(-10deg) translateX(7px); }
+.ginger.up { transform-origin: 54% 88%; }
+.ginger.runshot::after, #player.firing .ginger.run::after {
+    content: "";
+    position: absolute;
+    top: 57px;
+    left: 167px;
+    width: 25px;
+    height: 24px;
+    background: radial-gradient(white 16%, #fff8ac 30%, #ff8c17 72%);
+    clip-path: polygon(0 48%,42% 34%,33% 0,66% 26%,100% 11%,78% 52%,100% 89%,57% 69%,33% 100%,37% 66%);
+    animation: fogonazo .085s ease-out forwards;
+}
+.ginger.runshot::after { animation: fogonazo .15s infinite; }
+@keyframes fogonazo {
+    0% { opacity: 1; transform: scale(.45); }
+    30% { opacity: 1; transform: scale(1.2); }
+    90%,100% { opacity: 0; transform: scale(.6); }
+}
+.reduced #player.firing .ginger.run::after { display:none; }
+.reduced .ginger:is(.idle,.crouch,.lowshot,.win,.crawl,.up,.diagonal) { animation: none; }
+#player.footAir::before { opacity: 0; }
+#walker { transform-origin: 50% 90%; }

@@ -1,0 +1,2370 @@
+/* Escenario y planos de profundidad */
+
+#game {
+    background: #10232f url(assets/sky.webp) center/cover;
+}
+
+#game.playing {
+    background: #0d1822;
+}
+
+#loading {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 2rem;
+    font: bold 6vw Georgia;
+    background: #102732;
+    color: var(--gold);
+    z-index: 99;
+}
+
+progress {
+    accent-color: #ffc762;
+    width: 65vw;
+}
+
+#actor {
+    position: absolute;
+    right: 5%;
+    bottom: 10%;
+    width: 40%;
+    height: 68%;
+    object-fit: contain;
+    animation: bob 3s infinite;
+}
+
+#world {
+    display: none;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1280px;
+    height: 720px;
+    overflow: hidden;
+    transform: translate(-50%,-50%) scale(var(--zoom));
+    isolation: isolate;
+}
+
+.playing #world,body[data-view=result] #world {
+    display: block;
+}
+
+#stage,#hud,#backdrop,.flurry,#effects,#objects {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+#backdrop {
+    inset: 0 -26px;
+    background-size: 100% 100%;
+    transform: translateX(var(--drift));
+}
+
+.flurry {
+    inset: -240px;
+    background: radial-gradient(circle,#fff9 1.6px,transparent 2.7px) 25px 38px/108px 120px,radial-gradient(circle,#ffe9bf 1px,transparent 2px) 0 0/72px 60px;
+    animation: snow 11s linear infinite;
+}
+
+.flurry.near {
+    animation-duration: 6s;
+    opacity: .55;
+    scale: 1.55;
+}
+
+@keyframes snow {
+    to {
+        transform: translate(216px,240px);
+    }
+}
+
+.grain {
+    background: repeating-radial-gradient(#0005 0 1px,transparent 1px 3px) 0/5px 7px;
+    animation: grain .32s steps(3) infinite;
+}
+
+@keyframes grain {
+    to {
+        background-position: 13px -19px;
+    }
+}
+
+.freeze *,.freeze *::before,.freeze *::after {
+    animation-play-state: paused!important;
+}
+
+body[data-view=play] .curtain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    animation: curtain .75s both;
+    background: repeating-linear-gradient(90deg,#4b0d1b,#a5232e 3%,#49111c 6%);
+    border-bottom: 7px double #f0bf6a;
+}
+
+@keyframes curtain {
+    to {
+        transform: translateY(-105%);
+    }
+}
+
+/* Recorrido de las tiras de fotogramas */
+
+.ginger {
+    width: 192px;
+    height: 168px;
+    background-repeat: no-repeat;
+    transform-origin: 50% 91%;
+    scale: var(--face,1) 1;
+}
+
+@keyframes cycle {
+    to {
+        background-position: calc(100% * var(--frames) / (var(--frames) - 1)) 0;
+    }
+}
+
+@keyframes once {
+    to {
+        background-position: 100% 0;
+    }
+}
+
+#player,.obj,.spark,.impact {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform;
+}
+
+#pose {
+    position: absolute;
+    left: -96px;
+    top: -152px;
+}
+
+#player::before,#enemy::before {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    left: -39px;
+    width: 78px;
+    height: 14px;
+    background: #1a213f66;
+    border-radius: 50%;
+}
+
+#player.immune {
+    animation: inv .14s steps(2) infinite;
+}
+
+@keyframes inv {
+    50% {
+        opacity: .42;
+    }
+}
+
+.wave::after {
+    content: "";
+    position: absolute;
+    inset: -110px -56px 0;
+    width: 112px;
+    border: 6px solid #ffdb7b;
+    border-radius: 50%;
+    animation: pulse .55s both;
+}
+
+@keyframes pulse {
+    to {
+        scale: 19;
+        opacity: 0;
+    }
+}
+
+#enemy {
+    position: absolute;
+    bottom: 110px;
+    left: 801px;
+    height: 352px;
+    width: 428px;
+    transform-origin: 50% 100%;
+}
+
+#enemy::before {
+    width: 65%;
+    left: 18%;
+    height: 27px;
+}
+
+#bossArt {
+    position: absolute;
+    inset: 0;
+    background: center bottom/contain no-repeat;
+    transform-origin: 50% 100%;
+    animation: breath 1.8s ease-in-out infinite;
+}
+
+@keyframes breath {
+    50% {
+        scale: 1.018 .978;
+        rotate: -1deg;
+    }
+}
+
+#bossArt[data-form="3"] {
+    scale: 1.1;
+}
+
+#bossArt.flash {
+    filter: brightness(1.48);
+}
+
+.enter {
+    animation: enter 1.24s both;
+}
+
+@keyframes enter {
+    0% {
+        translate: 450px -140px;
+    }
+    65% {
+        translate: 0;
+        transform: scale(1.13,.77);
+    }
+    85% {
+        transform: scale(.91,1.08);
+    }
+}
+
+.morph {
+    animation: morph .48s;
+}
+
+@keyframes morph {
+    45% {
+        filter: brightness(2);
+        scale: 1.15;
+        rotate: 4deg;
+    }
+}
+
+.out {
+    animation: exit 1.4s forwards;
+}
+
+@keyframes exit {
+    25% {
+        rotate: 12deg;
+        translate: 0 -64px;
+    }
+    to {
+        rotate: -28deg;
+        translate: 0 450px;
+        opacity: 0;
+    }
+}
+
+.attack #bossArt[data-form="1"]::after {
+    content: "";
+    position: absolute;
+    inset: -6% 0 auto;
+    aspect-ratio: 1;
+    background: var(--strip) 0 0/400% 200%;
+    opacity: 0;
+}
+
+.attack #bossArt[data-form="1"] {
+    animation: cast 1.1s;
+}
+
+.attack #bossArt[data-form="1"]::after {
+    animation: var(--gesture,flipbook) 1.1s steps(1);
+}
+
+@keyframes cast {
+    0%,97% {
+        background-size: 0 0;
+    }
+    100% {
+        background-size: contain;
+    }
+}
+
+@keyframes flipbook {
+    0% {
+        opacity: 1;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 66.667% 0;
+    }
+    36% {
+        background-position: 100% 0;
+    }
+    48% {
+        background-position: 0 100%;
+    }
+    60% {
+        background-position: 33.333% 100%;
+    }
+    72% {
+        background-position: 66.667% 100%;
+    }
+    84% {
+        background-position: 100% 100%;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+/* Avisos, proyectiles y efectos */
+
+.obj i,.impact:before {
+    display: block;
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+    translate: -50% -50%;
+    background: center/contain no-repeat;
+}
+
+.threat i {
+    filter: drop-shadow(0 0 3px #fff3cc);
+    animation: roll .85s linear infinite;
+}
+
+@keyframes roll {
+    to {
+        rotate: -360deg;
+    }
+}
+
+.t3 i,.t4 i,.t7 i,.t10 i,.t12 i,.t13 i,.t15 i,.t16 i,.t17 i,.t19 i,.t21 i,.t22 i,.t23 i,.sweet i,.open i {
+    animation: wobble .28s ease-in-out infinite alternate;
+}
+
+@keyframes wobble {
+    from {
+        rotate: -7deg;
+    }
+    to {
+        rotate: 7deg;
+        scale: 1.07 .94;
+    }
+}
+
+.sweet i {
+    filter: drop-shadow(0 0 6px #ff5ba7);
+}
+
+.lock::after {
+    content: attr(data-hits);
+    position: absolute;
+    bottom: 53px;
+    translate: -50%;
+    color: #ffe28c;
+    text-shadow: 1px 2px 3px #000;
+}
+
+.shot i {
+    border-radius: 50%;
+    background: repeating-conic-gradient(#fff0cd 0 30deg,#d53127 30deg 60deg);
+    border: 2px solid #532c24;
+    box-shadow: 0 0 9px #ffdf86;
+    animation: roll .25s linear infinite;
+}
+
+.spread i {
+    background: radial-gradient(#fff4c4,#ef7a22);
+    box-shadow: 0 0 10px #ff8422;
+}
+
+.warn i {
+    width: 57px;
+    height: 500px;
+    background: linear-gradient(90deg,#ff454577,#ffda7044,#ff454577);
+    border-inline: 2px dashed #fff3aa;
+}
+
+.warn:after {
+    content: attr(data-hint);
+    position: absolute;
+    top: 160px;
+    translate: -50%;
+    text-shadow: 2px 2px 1px #411c26,-2px -2px 1px #411c26;
+    font: bold 31px Georgia;
+    color: #ffe78d;
+    white-space: nowrap;
+    animation: alert .3s infinite alternate;
+}
+
+@keyframes alert {
+    to {
+        scale: 1.15;
+    }
+}
+
+.lane i {
+    width: 1000px;
+    height: 35px;
+    border-block: 2px dashed #ffe49f;
+    border-inline: 0;
+}
+
+.lane:after {
+    top: -210px;
+    font-size: 23px;
+}
+
+.aim i,.bounce i {
+    height: 60px;
+    width: 60px;
+    border: 4px dashed #ff793b;
+    border-radius: 50%;
+    animation: roll 2s linear infinite;
+}
+
+.aim:after,.bounce:after {
+    top: -18px;
+}
+
+.spark {
+    animation: poof .29s ease-out forwards;
+}
+
+.spark:before {
+    position: absolute;
+    content: "✷";
+    font-size: 38px;
+    translate: -50% -50%;
+    text-shadow: 14px 5px 0 #fff8cc,-12px -8px #f8ac52;
+}
+
+.big:before {
+    font-size: 122px;
+}
+
+@keyframes poof {
+    from {
+        scale: .34;
+    }
+    to {
+        scale: 1.4;
+        opacity: 0;
+        margin-top: -20px;
+    }
+}
+
+.impact {
+    width: 58px;
+    height: 58px;
+    translate: -50% -50%;
+    background: center/contain no-repeat;
+    animation: shatter .32s both;
+}
+
+.shake {
+    animation: shake .12s infinite;
+}
+
+@keyframes shake {
+    25% {
+        translate: -3px 2px;
+    }
+    75% {
+        translate: 3px -2px;
+    }
+}
+
+/* Marcadores */
+
+#hud {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    grid-template-rows: auto 1fr auto;
+    align-items: start;
+    padding: 22px;
+    gap: 28px;
+    text-align: center;
+}
+
+.life,#health,#belt,#call {
+    background: #11232deb;
+    border: 2px solid #efc783;
+    border-radius: 17px;
+    box-shadow: 0 4px #371723;
+    padding: 10px 24px;
+    font: bold 23px Georgia;
+}
+
+#health {
+    justify-self: start;
+    color: #ff7666;
+    font-size: 32px;
+}
+
+.meter {
+    height: 12px;
+    background: #56394a;
+    margin: 5px 0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.meter i {
+    display: block;
+    background: var(--accent);
+    height: 100%;
+    transition: width .12s;
+}
+
+.life small {
+    letter-spacing: .18em;
+    font: 700 14px Arial;
+}
+
+#belt {
+    grid-area: 3/1/4/-1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 20px;
+    padding: 7px 28px;
+}
+
+#belt>div {
+    width: 250px;
+}
+
+#charge {
+    background: #ff96b6;
+}
+
+#call,#slate {
+    position: absolute;
+    top: 125px;
+    left: 50%;
+    translate: -50% 0;
+    text-align: center;
+}
+
+#call:empty {
+    display: none;
+}
+
+#slate {
+    top: 36%;
+    width: 100%;
+    font: bold italic 85px Georgia;
+    letter-spacing: -.04em;
+    text-shadow: 0 5px #ac3927,0 9px #2b191c,0 0 32px #000;
+    background: #13202bab;
+    padding: 27px;
+    animation: card .33s both;
+}
+
+@keyframes card {
+    from {
+        scale: 1.5;
+        opacity: 0;
+        rotate: -5deg;
+    }
+}
+
+.reduced *:not(.ginger),.reduced *::before,.reduced *::after {
+    animation: none!important;
+    transition: none!important;
+}
+
+.reduced .curtain {
+    display: none;
+}
+
+@media(pointer:coarse) {
+    #belt {
+        margin-bottom: 60px;
+        font-size: 17px;
+    }
+    #touch {
+        bottom: 3px;
+    }
+}
+
+/* Anticipación, golpe y recuperación específicos por movimiento */
+
+.a0 {
+    animation: rollHead 1.25s both;
+}
+
+@keyframes rollHead {
+    28% {
+        transform: rotate(6deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: translate(-58px,-12px) rotate(-17deg);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a1 {
+    animation: hatThrow 1.25s both;
+}
+
+@keyframes hatThrow {
+    28% {
+        transform: rotate(7deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: translate(-34px,-68px) rotate(19deg);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a2 {
+    animation: melt 1.25s both;
+}
+
+@keyframes melt {
+    28% {
+        transform: rotate(8deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: scale(1.3,.12);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a3 {
+    animation: sneeze 1.25s both;
+}
+
+@keyframes sneeze {
+    28% {
+        transform: rotate(9deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: skewX(21deg) scale(1.14,.91);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a4 {
+    animation: frost 1.25s both;
+}
+
+@keyframes frost {
+    28% {
+        transform: rotate(10deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: translateY(-84px) scale(1.14);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a5 {
+    animation: baubles 1.25s both;
+}
+
+@keyframes baubles {
+    28% {
+        transform: rotate(11deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: rotate(16deg) translateX(-61px);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a6 {
+    animation: rope 1.25s both;
+}
+
+@keyframes rope {
+    28% {
+        transform: rotate(12deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: skew(-16deg) scale(1.13,.91);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a7 {
+    animation: roots 1.25s both;
+}
+
+@keyframes roots {
+    28% {
+        transform: rotate(6deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: scale(1.24,.78);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a8 {
+    animation: comet 1.25s both;
+}
+
+@keyframes comet {
+    28% {
+        transform: rotate(7deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: rotate(-26deg) translateY(-45px);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a9 {
+    animation: forest 1.25s both;
+}
+
+@keyframes forest {
+    28% {
+        transform: rotate(8deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: translateY(-55px) scale(1.18);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a10 {
+    animation: bite 1.25s both;
+}
+
+@keyframes bite {
+    28% {
+        transform: rotate(9deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: translateX(-96px) scale(1.06,.87);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a11 {
+    animation: walnut 1.25s both;
+}
+
+@keyframes walnut {
+    28% {
+        transform: rotate(10deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: rotate(-13deg) scale(1,1.12);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a12 {
+    animation: march 1.25s both;
+}
+
+@keyframes march {
+    28% {
+        transform: rotate(11deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: translate(-35px,-63px) rotate(8deg);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a13 {
+    animation: locomotive 1.25s both;
+}
+
+@keyframes locomotive {
+    28% {
+        transform: rotate(12deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: translate(-125px,0) skew(12deg);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a14 {
+    animation: parade 1.25s both;
+}
+
+@keyframes parade {
+    28% {
+        transform: rotate(6deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: scale(1.15,.85) translate(-75px);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a15 {
+    animation: punch 1.25s both;
+}
+
+@keyframes punch {
+    28% {
+        transform: rotate(7deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: translateX(-129px) rotate(-12deg);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a16 {
+    animation: trick 1.25s both;
+}
+
+@keyframes trick {
+    28% {
+        transform: rotate(8deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: scale(.76,.19) rotate(9deg);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a17 {
+    animation: surprise 1.25s both;
+}
+
+@keyframes surprise {
+    28% {
+        transform: rotate(9deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: translateY(-121px) rotate(-8deg);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a18 {
+    animation: juggle 1.25s both;
+}
+
+@keyframes juggle {
+    28% {
+        transform: rotate(10deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: rotate(21deg) translateY(-89px);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a19 {
+    animation: curtainCall 1.25s both;
+}
+
+@keyframes curtainCall {
+    28% {
+        transform: rotate(11deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: scale(1.1,1.24);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a20 {
+    animation: chains 1.25s both;
+}
+
+@keyframes chains {
+    28% {
+        transform: rotate(12deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: rotate(-16deg) skewX(8deg);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a21 {
+    animation: inhale 1.25s both;
+}
+
+@keyframes inhale {
+    28% {
+        transform: rotate(6deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: scale(1.23,1.1) rotate(12deg);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a22 {
+    animation: ram 1.25s both;
+}
+
+@keyframes ram {
+    28% {
+        transform: rotate(7deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: skewX(20deg) translateX(-78px);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a23 {
+    animation: blackout 1.25s both;
+}
+
+@keyframes blackout {
+    28% {
+        transform: rotate(8deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: translateY(-60px) scale(.79);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+.a24 {
+    animation: eclipse 1.25s both;
+}
+
+@keyframes eclipse {
+    28% {
+        transform: rotate(9deg) scale(.94,.88);
+    }
+    51%,64% {
+        transform: scale(1.22) translateY(-18px);
+    }
+    84% {
+        transform: scale(1.03,.96);
+    }
+}
+
+/* Quedan iluminados el héroe, las amenazas y el marcador. */
+
+.dark {
+    background: #030611f5;
+}
+
+.dark #bossArt {
+    visibility: hidden;
+}
+
+.dark #aura {
+    position: absolute;
+    inset: 0;
+    background: url(assets/p23.webp) center/43% no-repeat;
+    animation: alert .7s infinite alternate;
+}
+
+#bossArt[data-form="4"] {
+    filter: drop-shadow(0 0 24px #ff7045);
+    transform: scale(1.18);
+}
+
+.a25,.a26,.a27,.a28,.a29 {
+    animation: eclipse 1.25s;
+}
+
+.t10 i {
+    animation: biteLoop .27s infinite alternate;
+}
+
+@keyframes biteLoop {
+    to {
+        scale: 1.06 .5;
+    }
+}
+
+.t15 i {
+    scale: -1 1;
+}
+
+/* Mapa, álbum y expediciones */
+
+.atlas {
+    position: relative;
+    width: min(100%,85vh);
+    aspect-ratio: 16/9;
+    margin: 6px auto 16px;
+    background: url(assets/map.webp) center/100% 100%;
+    border: 3px double #e3c18d;
+    border-radius: 12px;
+}
+
+#choices {
+    position: absolute;
+    inset: 0;
+    display: block;
+    margin: 0;
+}
+
+.atlas:has([hidden]),.atlas:has([hidden])+.excursions {
+    display: none;
+}
+
+#walker {
+    position: absolute;
+    pointer-events: none;
+    translate: -50% -86%;
+    scale: calc(.56 * var(--direction, 1)) .56;
+    transform-origin: 50% 100%;
+    transition: left .55s linear,top .55s ease-in-out;
+    filter: drop-shadow(0 3px 4px #391818);
+}
+
+#choices .level {
+    width: auto;
+    position: absolute;
+    translate: -50% 0;
+    text-align: center;
+    background: #142d38ed;
+    overflow: visible;
+    transition: scale .2s,background .25s;
+}
+
+#choices .level>div {
+    padding: .4em;
+    min-height: 0;
+}
+
+#choices .level img,#choices .level span {
+    display: none;
+}
+
+#choices .level small {
+    font-size: clamp(8px,1vw,12px);
+}
+
+#choices .level h3 {
+    margin: 0;
+    white-space: nowrap;
+    font-size: clamp(10px,1.22vw,18px);
+}
+
+#choices .chosen {
+    background: #a33130;
+    outline: 2px solid #ffdc72;
+    scale: 1.04;
+}
+
+#select .panel {
+    padding: 1rem 2rem;
+}
+
+#select h2 {
+    font-size: min(3.2vw,4.2vh);
+    margin-top: -1.7rem;
+}
+
+.excursions,#badges {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+#badges {
+    grid-template-columns: 1fr 1fr;
+}
+
+#badges div {
+    padding: 12px;
+    border: 1px solid #c28f56;
+    border-radius: 6px;
+    text-align: left;
+}
+
+.earned {
+    color: #ffdc7f;
+    background: #123349;
+}
+
+.locked {
+    opacity: .64;
+}
+
+#distance {
+    width: 95%;
+    height: 1.6em;
+}
+
+.flight #player:after {
+    content: "";
+    position: absolute;
+    left: -96px;
+    top: -125px;
+    width: 185px;
+    height: 185px;
+    background: url(assets/sleigh.webp) center/contain no-repeat;
+    z-index: -1;
+}
+
+.flight #player:before,.platform #player:before {
+    display: none;
+}
+
+.flight #pose {
+    scale: .77;
+    top: -165px;
+}
+
+.flying i,.imp i {
+    animation: wings .29s ease-in-out infinite alternate;
+}
+
+@keyframes wings {
+    to {
+        scale: .98 1.08;
+        rotate: -4deg;
+    }
+}
+
+.comet i {
+    animation: roll .6s linear infinite;
+    filter: drop-shadow(-12px 0 6px #93fae2);
+}
+
+.log i {
+    animation: drift 2s infinite alternate;
+}
+
+@keyframes drift {
+    to {
+        translate: -50% -49%;
+    }
+}
+
+#home nav button {
+    animation: ticket .34s both;
+}
+
+#home nav button:nth-child(even) {
+    animation-delay: .06s;
+}
+
+@keyframes ticket {
+    from {
+        opacity: 0;
+        translate: -24px 0;
+    }
+}
+
+.panel {
+    animation: reveal .25s ease-out;
+}
+
+@keyframes reveal {
+    from {
+        opacity: .5;
+        translate: 0 12px;
+    }
+}
+
+#medal {
+    animation: stamp .48s both;
+}
+
+@keyframes stamp {
+    from {
+        scale: 2.5;
+        rotate: -17deg;
+        opacity: 0;
+    }
+    70% {
+        scale: .9;
+        rotate: 4deg;
+    }
+}
+
+@media(max-width:780px),(max-height:520px) {
+    #select .panel {
+        padding: .6rem;
+    }
+    #select h2 {
+        margin-top: 0;
+        font-size: 1.3rem;
+    }
+    .excursions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .excursions button {
+        font-size: .85rem;
+        padding: .45rem;
+    }
+    #walker {
+        scale: calc(.35 * var(--direction, 1)) .35;
+    }
+    #choices .level h3 {
+        display: none;
+    }
+    .pad button {
+        min-width: 28px;
+        padding: 3px;
+        font-size: .67rem;
+    }
+}
+
+/* Bruma y nieve con desplazamiento independiente del decorado. */
+
+.mist {
+    position: absolute;
+    inset: auto -360px 0;
+    height: 125px;
+    transform: translateX(var(--parallax));
+    background: radial-gradient(ellipse at 50% 100%,#e0f6ff99,transparent 70%) 0 0/475px 100%;
+    pointer-events: none;
+}
+
+#world.skyRide #backdrop {
+    background-image: url(assets/sky.webp);
+    background-repeat: repeat-x;
+    animation: travel 22s linear infinite;
+}
+
+@keyframes travel {
+    to {
+        background-position: -1332px 0;
+    }
+}
+
+#world.work .lane i {
+    width: 1280px;
+}
+
+#performanceMeter {
+    position: absolute;
+    top: 82px;
+    right: 24px;
+    padding: 7px;
+    background: #102732;
+    color: #b1ffbb;
+    font: 700 17px monospace;
+    border-radius: 8px;
+}
+
+#player.shield:before {
+    width: 146px;
+    height: 146px;
+    border: 3px solid #90ffee;
+    box-shadow: 0 0 25px #77fff9,inset 0 0 24px #d8fcfe;
+    left: -73px;
+    bottom: -16px;
+    background: #89eaca33;
+    animation: alert .44s infinite alternate;
+}
+
+.dust {
+    position: absolute;
+    animation: dust .24s both;
+}
+
+.dust:before {
+    content: "";
+    position: absolute;
+    background: #fff2d6;
+    width: 15px;
+    height: 9px;
+    box-shadow: 8px -6px 0 #f7d8b8,-6px -4px 0 #fff8df;
+    border-radius: 50%;
+}
+
+@keyframes dust {
+    to {
+        opacity: 0;
+        scale: 1.75;
+        margin-top: -17px;
+    }
+}
+
+@keyframes shatter {
+    to {
+        rotate: var(--spin);
+        scale: var(--extent);
+        opacity: 0;
+        filter: brightness(2);
+    }
+}
+
+.warn.column:before {
+    content: "";
+    position: absolute;
+    width: 72px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ffbc46;
+    translate: -50% 240px;
+    scale: var(--fill) 1;
+}
+
+#game .galleryLink {
+    display: flex;
+    align-items: center;
+    color: #ffdea3;
+    font-weight: bold;
+    text-decoration: none;
+    padding-left: 1rem;
+}
+
+.galleryLink:hover {
+    text-decoration: underline!important;
+}
+
+body[data-view=home] #game {
+    background-image: url(assets/village.webp);
+}
+
+#game .home {
+    background: linear-gradient(90deg,#081a2bf9,#102c3ca8 42%,transparent 84%),linear-gradient(0deg,#07152799,transparent 40%);
+}
+
+#game .home nav button {
+    font-size: clamp(14px,2.2vh,19px);
+}
+
+#game .home nav button.primary {
+    font-size: clamp(16px,2.5vh,23px);
+}
+
+#game.reduced #bossArt {
+    background-size: contain;
+}
+
+#game.reduced .ginger.idle {
+    animation: none;
+}
+
+#game.reduced .immune {
+    opacity: .64;
+}
+
+#game.reduced .grain {
+    display: none;
+}
+
+@media(max-height:650px) {
+    #game .home nav button {
+        padding: .32em .65em;
+    }
+    .home nav {
+        gap: 6px;
+    }
+    .home .subtitle {
+        margin: 8px 0;
+    }
+}
+
+/* Cada gesto selecciona sus propias celdas de la hoja de su jefe. */
+
+.a0 {
+    --gesture: gesto0;
+}
+
+@keyframes gesto0 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 66.667% 0;
+    }
+    36% {
+        background-position: 100% 0;
+    }
+    48% {
+        background-position: 0 100%;
+    }
+    60% {
+        background-position: 33.333% 100%;
+    }
+    72% {
+        background-position: 66.667% 100%;
+    }
+    84% {
+        background-position: 100% 100%;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a1 {
+    --gesture: gesto1;
+}
+
+@keyframes gesto1 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 66.667% 0;
+    }
+    36% {
+        background-position: 33.333% 0;
+    }
+    48% {
+        background-position: 33.333% 100%;
+    }
+    60% {
+        background-position: 0 100%;
+    }
+    72% {
+        background-position: 66.667% 100%;
+    }
+    84% {
+        background-position: 0 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a2 {
+    --gesture: gesto2;
+}
+
+@keyframes gesto2 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 100% 0;
+    }
+    36% {
+        background-position: 0 100%;
+    }
+    48% {
+        background-position: 0 100%;
+    }
+    60% {
+        background-position: 100% 0;
+    }
+    72% {
+        background-position: 33.333% 0;
+    }
+    84% {
+        background-position: 0 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a3 {
+    --gesture: gesto3;
+}
+
+@keyframes gesto3 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 100% 0;
+    }
+    36% {
+        background-position: 66.667% 0;
+    }
+    48% {
+        background-position: 0 100%;
+    }
+    60% {
+        background-position: 33.333% 100%;
+    }
+    72% {
+        background-position: 100% 100%;
+    }
+    84% {
+        background-position: 0 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a4 {
+    --gesture: gesto4;
+}
+
+@keyframes gesto4 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 66.667% 0;
+    }
+    24% {
+        background-position: 33.333% 0;
+    }
+    36% {
+        background-position: 100% 0;
+    }
+    48% {
+        background-position: 33.333% 100%;
+    }
+    60% {
+        background-position: 66.667% 100%;
+    }
+    72% {
+        background-position: 100% 100%;
+    }
+    84% {
+        background-position: 0 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a5 {
+    --gesture: gesto5;
+}
+
+@keyframes gesto5 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 66.667% 0;
+    }
+    36% {
+        background-position: 100% 0;
+    }
+    48% {
+        background-position: 0 100%;
+    }
+    60% {
+        background-position: 33.333% 100%;
+    }
+    72% {
+        background-position: 100% 100%;
+    }
+    84% {
+        background-position: 66.667% 100%;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a6 {
+    --gesture: gesto6;
+}
+
+@keyframes gesto6 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 66.667% 0;
+    }
+    24% {
+        background-position: 33.333% 0;
+    }
+    36% {
+        background-position: 66.667% 0;
+    }
+    48% {
+        background-position: 100% 0;
+    }
+    60% {
+        background-position: 0 100%;
+    }
+    72% {
+        background-position: 33.333% 100%;
+    }
+    84% {
+        background-position: 0 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a7 {
+    --gesture: gesto7;
+}
+
+@keyframes gesto7 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 100% 0;
+    }
+    36% {
+        background-position: 33.333% 100%;
+    }
+    48% {
+        background-position: 0 100%;
+    }
+    60% {
+        background-position: 33.333% 100%;
+    }
+    72% {
+        background-position: 66.667% 100%;
+    }
+    84% {
+        background-position: 0 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a8 {
+    --gesture: gesto8;
+}
+
+@keyframes gesto8 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 66.667% 0;
+    }
+    24% {
+        background-position: 100% 0;
+    }
+    36% {
+        background-position: 0 100%;
+    }
+    48% {
+        background-position: 33.333% 100%;
+    }
+    60% {
+        background-position: 66.667% 100%;
+    }
+    72% {
+        background-position: 100% 100%;
+    }
+    84% {
+        background-position: 0 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a9 {
+    --gesture: gesto9;
+}
+
+@keyframes gesto9 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 66.667% 0;
+    }
+    36% {
+        background-position: 100% 0;
+    }
+    48% {
+        background-position: 0 100%;
+    }
+    60% {
+        background-position: 66.667% 100%;
+    }
+    72% {
+        background-position: 100% 100%;
+    }
+    84% {
+        background-position: 0 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a10 {
+    --gesture: gesto10;
+}
+
+@keyframes gesto10 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 66.667% 0;
+    }
+    36% {
+        background-position: 0 100%;
+    }
+    48% {
+        background-position: 33.333% 100%;
+    }
+    60% {
+        background-position: 0 100%;
+    }
+    72% {
+        background-position: 66.667% 100%;
+    }
+    84% {
+        background-position: 100% 100%;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a11 {
+    --gesture: gesto11;
+}
+
+@keyframes gesto11 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 66.667% 0;
+    }
+    24% {
+        background-position: 33.333% 0;
+    }
+    36% {
+        background-position: 66.667% 0;
+    }
+    48% {
+        background-position: 33.333% 100%;
+    }
+    60% {
+        background-position: 0 100%;
+    }
+    72% {
+        background-position: 100% 100%;
+    }
+    84% {
+        background-position: 0 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a12 {
+    --gesture: gesto12;
+}
+
+@keyframes gesto12 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 66.667% 0;
+    }
+    36% {
+        background-position: 33.333% 0;
+    }
+    48% {
+        background-position: 0 0;
+    }
+    60% {
+        background-position: 33.333% 0;
+    }
+    72% {
+        background-position: 66.667% 100%;
+    }
+    84% {
+        background-position: 0 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a13 {
+    --gesture: gesto13;
+}
+
+@keyframes gesto13 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 100% 0;
+    }
+    36% {
+        background-position: 0 100%;
+    }
+    48% {
+        background-position: 33.333% 100%;
+    }
+    60% {
+        background-position: 66.667% 100%;
+    }
+    72% {
+        background-position: 100% 100%;
+    }
+    84% {
+        background-position: 0 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a14 {
+    --gesture: gesto14;
+}
+
+@keyframes gesto14 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 66.667% 0;
+    }
+    36% {
+        background-position: 100% 0;
+    }
+    48% {
+        background-position: 33.333% 100%;
+    }
+    60% {
+        background-position: 0 100%;
+    }
+    72% {
+        background-position: 66.667% 100%;
+    }
+    84% {
+        background-position: 0 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a15 {
+    --gesture: gesto15;
+}
+
+@keyframes gesto15 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 100% 0;
+    }
+    36% {
+        background-position: 0 100%;
+    }
+    48% {
+        background-position: 33.333% 100%;
+    }
+    60% {
+        background-position: 66.667% 100%;
+    }
+    72% {
+        background-position: 0 0;
+    }
+    84% {
+        background-position: 100% 100%;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a16 {
+    --gesture: gesto16;
+}
+
+@keyframes gesto16 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 66.667% 0;
+    }
+    36% {
+        background-position: 100% 0;
+    }
+    48% {
+        background-position: 100% 0;
+    }
+    60% {
+        background-position: 0 100%;
+    }
+    72% {
+        background-position: 33.333% 100%;
+    }
+    84% {
+        background-position: 0 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a17 {
+    --gesture: gesto17;
+}
+
+@keyframes gesto17 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 66.667% 0;
+    }
+    36% {
+        background-position: 100% 0;
+    }
+    48% {
+        background-position: 0 100%;
+    }
+    60% {
+        background-position: 33.333% 100%;
+    }
+    72% {
+        background-position: 66.667% 100%;
+    }
+    84% {
+        background-position: 0 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a18 {
+    --gesture: gesto18;
+}
+
+@keyframes gesto18 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 66.667% 0;
+    }
+    24% {
+        background-position: 33.333% 0;
+    }
+    36% {
+        background-position: 100% 0;
+    }
+    48% {
+        background-position: 0 100%;
+    }
+    60% {
+        background-position: 33.333% 100%;
+    }
+    72% {
+        background-position: 66.667% 100%;
+    }
+    84% {
+        background-position: 100% 100%;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a19 {
+    --gesture: gesto19;
+}
+
+@keyframes gesto19 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 66.667% 0;
+    }
+    36% {
+        background-position: 100% 0;
+    }
+    48% {
+        background-position: 0 100%;
+    }
+    60% {
+        background-position: 100% 0;
+    }
+    72% {
+        background-position: 33.333% 100%;
+    }
+    84% {
+        background-position: 100% 100%;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a20 {
+    --gesture: gesto20;
+}
+
+@keyframes gesto20 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 66.667% 0;
+    }
+    36% {
+        background-position: 100% 0;
+    }
+    48% {
+        background-position: 33.333% 100%;
+    }
+    60% {
+        background-position: 66.667% 100%;
+    }
+    72% {
+        background-position: 100% 100%;
+    }
+    84% {
+        background-position: 0 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a21 {
+    --gesture: gesto21;
+}
+
+@keyframes gesto21 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 100% 0;
+    }
+    36% {
+        background-position: 66.667% 0;
+    }
+    48% {
+        background-position: 33.333% 100%;
+    }
+    60% {
+        background-position: 33.333% 100%;
+    }
+    72% {
+        background-position: 66.667% 100%;
+    }
+    84% {
+        background-position: 0 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a22 {
+    --gesture: gesto22;
+}
+
+@keyframes gesto22 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 66.667% 0;
+    }
+    36% {
+        background-position: 0 100%;
+    }
+    48% {
+        background-position: 33.333% 100%;
+    }
+    60% {
+        background-position: 66.667% 100%;
+    }
+    72% {
+        background-position: 100% 100%;
+    }
+    84% {
+        background-position: 0 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a23 {
+    --gesture: gesto23;
+}
+
+@keyframes gesto23 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 66.667% 0;
+    }
+    36% {
+        background-position: 100% 0;
+    }
+    48% {
+        background-position: 66.667% 0;
+    }
+    60% {
+        background-position: 33.333% 0;
+    }
+    72% {
+        background-position: 100% 100%;
+    }
+    84% {
+        background-position: 0 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+.a24 {
+    --gesture: gesto24;
+}
+
+@keyframes gesto24 {
+    0% {
+        opacity: 1;
+        background-position: 0 0;
+    }
+    12% {
+        background-position: 33.333% 0;
+    }
+    24% {
+        background-position: 66.667% 0;
+    }
+    36% {
+        background-position: 100% 0;
+    }
+    48% {
+        background-position: 0 100%;
+    }
+    60% {
+        background-position: 33.333% 100%;
+    }
+    72% {
+        background-position: 100% 100%;
+    }
+    84% {
+        background-position: 0 0;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+#epilogue {
+    background: linear-gradient(#14203122,#051625ee),url(assets/sky.webp) center/cover;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    align-items: center;
+    padding: 8vh;
+    gap: 12px;
+}
+
+#epilogue h2 {
+    font-size: clamp(34px,6vw,80px);
+    margin: 0;
+    color: #ffdf8a;
+    text-shadow: 0 4px #722a22;
+}
+
+#epilogue p {
+    font-size: clamp(16px,2vw,26px);
+    max-width: 680px;
+}
+
+#epilogue img {
+    position: absolute;
+    width: 18vw;
+    top: 10%;
+    left: 41%;
+    animation: aurora 2s both;
+    filter: drop-shadow(0 0 42px #ffdb66);
+}
+
+@keyframes aurora {
+    from {
+        scale: .1;
+        rotate: -200deg;
+        translate: 0 35vh;
+    }
+    75% {
+        scale: 1.23;
+    }
+    to {
+        scale: 1;
+    }
+}
+
+#epilogue::before {
+    content: "";
+    position: absolute;
+    top: 7%;
+    width: 17vw;
+    aspect-ratio: 1;
+    background: url(assets/sleigh.webp) center/contain no-repeat;
+    animation: cross 5s ease-in-out infinite;
+}
+
+@keyframes cross {
+    from {
+        translate: -65vw 20vh;
+        rotate: -18deg;
+    }
+    to {
+        translate: 65vw -12vh;
+        rotate: 7deg;
+    }
+}
+
+@media(max-height:500px) {
+    #epilogue img {
+        width: 12vw;
+        left: 44%;
+        top: 3%;
+    }
+}
+

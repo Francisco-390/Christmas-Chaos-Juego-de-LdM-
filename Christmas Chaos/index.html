@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+        <meta name="theme-color" content="#142d33">
+        <title>Christmas Chaos — La estrella rota</title>
+        <link rel="stylesheet" href="style.css">
+        <link rel="stylesheet" href="ginger.css">
+        <link rel="stylesheet" href="stage.css">
+    </head>
+    <body>
+        <div id="loading">Christmas Chaos <progress id="load" max="1">
+            </progress>
+        </div>
+        <main id="game">
+            <div id="world">
+                <div id="backdrop">
+                </div>
+                <div class="mist">
+                </div>
+                <div class="flurry">
+                </div>
+                <div class="flurry near">
+                </div>
+                <div id="stage">
+                    <div id="enemy">
+                        <div id="bossArt">
+                        </div>
+                        <div id="aura">
+                        </div>
+                    </div>
+                    <div id="objects">
+                    </div>
+                    <div id="player">
+                        <div id="pose" class="ginger idle">
+                        </div>
+                    </div>
+                    <div id="effects">
+                    </div>
+                </div>
+                <div id="hud" aria-label="Estado del combate">
+                    <div id="performanceMeter" hidden>
+                    </div>
+                    <div id="health">
+                    </div>
+                    <div class="life">
+                        <b id="name">
+                        </b>
+                        <div class="meter">
+                            <i id="hp">
+                            </i>
+                        </div>
+                        <small id="phase">
+                        </small>
+                    </div>
+                    <div id="belt">
+                        <div>
+                            <span id="power">
+                            </span>
+                            <div class="meter">
+                                <i id="charge">
+                                </i>
+                            </div>
+                        </div>
+                        <span id="weapon">
+                        </span>
+                        <span id="dash">
+                        </span>
+                        <span id="points">
+                        </span>
+                    </div>
+                </div>
+                <p id="call" role="status">
+                </p>
+                <div id="slate">
+                </div>
+            </div>
+            <div class="curtain">
+            </div>
+            <div class="grain">
+            </div>
+            <div class="vignette">
+            </div>
+            <header id="top">
+                <div class="brand">✦ CHRISTMAS CHAOS</div>
+                <div class="tools">
+                    <button id="sound" title="Silenciar sonido" aria-label="Silenciar sonido">♫</button>
+                    <button id="full" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
+                    <button id="pause" title="Pausa" aria-label="Pausa" hidden>II</button>
+                </div>
+            </header>
+            <section id="story" class="screen" hidden>
+                <img id="actor" alt="">
+                <button id="skip">Saltar intro · Esc</button>
+                <article>
+                    <small id="act">
+                    </small>
+                    <h2 id="storyTitle">
+                    </h2>
+                    <p id="storyLine">
+                    </p>
+                    <button id="forward" class="primary">Siguiente</button>
+                    <div id="progress">
+                    </div>
+                </article>
+            </section>
+            <section id="home" class="screen home" hidden>
+                <div class="home-art">
+                    <img class="villain-art" src="assets/krampus.webp" alt="">
+                    <img class="hero-art" src="assets/ginger.webp" alt="">
+                </div>
+                <div class="hero-copy">
+                    <h1>
+                        <span>Christmas</span>
+                        <strong>CHAOS</strong>
+                    </h1>
+                    <p class="subtitle">La estrella rota</p>
+                    <nav>
+                        <button class="primary" id="continue" hidden>Continuar</button>
+                        <button class="primary" id="new">Nueva aventura</button>
+                        <button data-open="select">Mapa de duelos</button>
+                        <button id="mini">Fábrica de canela</button>
+                        <button data-open="help">Cómo jugar</button>
+                        <button id="tutorial">Tutorial jugable</button>
+                        <button id="album">Logros</button>
+                        <button data-open="ranking">Récords</button>
+                        <button data-open="settings">Ajustes</button>
+                        <button id="repeat">Ver prólogo</button>
+                        <a class="galleryLink" href="galeria.html">Animaciones</a>
+                    </nav>
+                </div>
+            </section>
+            <section id="workshop" class="screen panel-screen" hidden>
+                <div class="panel">
+                    <button class="back" data-open="home">‹ Volver</button>
+                    <h2>Fábrica de canela</h2>
+                    <p class="muted">Premio ✦ Escopeta de canela</p>
+                    <p id="round">
+                    </p>
+                    <button class="primary" id="strike">Entrar en la fábrica</button>
+                    <button data-open="home">Volver al menú</button>
+                </div>
+            </section>
+            <section id="collection" class="screen panel-screen" hidden>
+                <div class="panel">
+                    <button class="back" data-open="home">‹ Volver</button>
+                    <h2>Álbum de estrellas</h2>
+                    <div id="badges">
+                    </div>
+                    <p>Completa los puentes para ganar Cometa y el duelo en trineo para obtener Aurora.</p>
+                </div>
+            </section>
+            <section id="select" class="screen panel-screen" hidden>
+                <div class="panel wide">
+                    <button class="back" data-open="home">‹ Volver</button>
+                    <h2>Elige tu desafío</h2>
+                    <p class="muted">Elige la dificultad. Empezar una aventura sustituye el progreso anterior.</p>
+                    <div class="atlas">
+                        <div class="choices" id="choices">
+                        </div>
+                        <div class="ginger idle" id="walker">
+                        </div>
+                    </div>
+                    <div class="excursions">
+                        <button id="path">Plataformas · Los puentes</button>
+                        <button class="primary" id="duel">Jugar</button>
+                        <button id="flight">Trineo · Duelo aéreo</button>
+                    </div>
+                    <div class="select-bottom">
+                        <label>Dificultad <select id="difficulty">
+                                <option value="easy">Fácil</option>
+                                <option value="normal" selected>Normal</option>
+                                <option value="hard">Difícil · Pesadilla</option>
+                            </select>
+                        </label>
+                        <button id="campaign" class="primary">Aventura completa ✦</button>
+                    </div>
+                </div>
+            </section>
+            <section id="help" class="screen panel-screen" hidden>
+                <div class="panel">
+                    <button class="back" data-open="home">‹ Volver</button>
+                    <h2>Manual de Ginger</h2>
+                    <p>Esquiva, dispara y vence al jefe. Vuelve a pulsar salto en el aire al tocar un caramelo rosa para rebotar y cargar el especial. Gana la escopeta en la Fábrica de canela. Acércate para acertar con los cinco perdigones. Las franjas rojas indican peligro.</p>
+                    <div class="keylist">
+                        <div>
+                            <kbd>A</kbd>
+                            <kbd>D</kbd> / <kbd>←</kbd>
+                            <kbd>→</kbd>
+                            <span>Moverse</span>
+                        </div>
+                        <div>
+                            <kbd>ESPACIO</kbd>
+                            <span>Saltar</span>
+                        </div>
+                        <div>
+                            <kbd>J</kbd>
+                            <span>Disparar · U fija la mira a la derecha</span>
+                        </div>
+                        <div>
+                            <kbd>K</kbd>
+                            <kbd>SHIFT</kbd>
+                            <span>Dash sin protección</span>
+                        </div>
+                        <div>
+                            <kbd>I</kbd>
+                            <span>Cambiar arma · mando RB</span>
+                        </div>
+                        <div>
+                            <kbd>L</kbd>
+                            <span>Estallido especial</span>
+                        </div>
+                        <div>
+                            <kbd>S</kbd>
+                            <kbd>↓</kbd>
+                            <span>Agacharse</span>
+                        </div>
+                        <div>
+                            <kbd>↑</kbd>
+                            <span>Apuntar arriba o en diagonal al moverte</span>
+                        </div>
+                        <div>
+                            <kbd>O</kbd>
+                            <span>Alternar especial · LB</span>
+                        </div>
+                        <div>
+                            <kbd>ESC</kbd>
+                            <span>Pausar</span>
+                        </div>
+                    </div>
+                    <p class="muted">Mando: stick, A salto, X disparo, B dash, Y especial. En pantalla táctil aparecen los controles.</p>
+                    <button class="primary" data-open="select">¡Entendido!</button>
+                </div>
+            </section>
+            <section id="ranking" class="screen panel-screen" hidden>
+                <div class="panel">
+                    <button class="back" data-open="home">‹ Volver</button>
+                    <h2>Salón de la fama</h2>
+                    <p class="muted">Mejores partidas de este navegador.</p>
+                    <div id="scores">
+                    </div>
+                    <button class="primary" data-open="select">Batir un récord</button>
+                </div>
+            </section>
+            <section id="settings" class="screen panel-screen" hidden>
+                <div class="panel">
+                    <button class="back" data-open="home">‹ Volver</button>
+                    <h2>Ajustes</h2>
+                    <label class="setting">Música <input id="music" type="range" min="0" max="1" step=".05" value=".45">
+                    </label>
+                    <label class="setting">Efectos <input id="sfx" type="range" min="0" max="1" step=".05" value=".7">
+                    </label>
+                    <label class="setting">Ver FPS <input id="fpsToggle" type="checkbox">
+                    </label>
+                    <label class="setting">Reducir destellos y movimiento <input id="reduce" type="checkbox">
+                    </label>
+                    <button class="primary" data-open="home">Guardar y volver</button>
+                </div>
+            </section>
+            <section id="paused" class="screen panel-screen" hidden>
+                <div class="panel small">
+                    <h2>Entreacto</h2>
+                    <p>Ginger se toma un respiro.</p>
+                    <button id="resume" class="primary">Continuar</button>
+                    <button id="restart">Reintentar</button>
+                    <button data-open="home">Menú principal</button>
+                </div>
+            </section>
+            <section id="epilogue" class="screen" hidden>
+                <img src="assets/p8.webp" alt="Estrella restaurada">
+                <h2>Una luz en cada casa</h2>
+                <p>Al encajar el último trozo, Ginger vio el trineo sobre los tejados. En la última ventana del valle, alguien le había dejado una taza de leche.</p>
+                <button id="endFilm" class="primary">Ver puntuación</button>
+            </section>
+            <section id="result" class="screen panel-screen" hidden>
+                <div class="panel result">
+                    <div id="medal">✦</div>
+                    <h2 id="resultTitle">
+                    </h2>
+                    <p id="resultText">
+                    </p>
+                    <progress id="distance" max="1">
+                    </progress>
+                    <div id="stats" class="stats">
+                    </div>
+                    <div id="savebox">
+                        <label>Tu apodo <input id="nickname" maxlength="20" placeholder="Ginger">
+                        </label>
+                        <button id="saveScore">Guardar récord</button>
+                    </div>
+                    <button id="next" class="primary" hidden>Siguiente combate</button>
+                    <button id="retry">Volver a jugar</button>
+                    <button data-open="home">Menú principal</button>
+                </div>
+            </section>
+            <div id="touch" hidden>
+                <div class="pad">
+                    <button data-key="ArrowLeft">◀</button>
+                    <button data-key="ArrowUp">⇧</button>
+                    <button data-key="ArrowDown">▼</button>
+                    <button data-key="ArrowRight">▶</button>
+                </div>
+                <div class="pad">
+                    <button data-key="KeyK">DASH</button>
+                    <button data-key="KeyI" id="ice">ARMA</button>
+                    <button data-key="KeyO" id="swap">O</button>
+                    <button data-key="KeyL" id="special">★</button>
+                    <button data-key="KeyJ">FUEGO</button>
+                    <button data-key="Space">SALTO</button>
+                </div>
+            </div>
+        </main>
+        <script src="js/game.js">
+        </script>
+        <script src="js/view.js">
+        </script>
+        <script src="js/extra.js">
+        </script>
+        <script src="js/start.js">
+        </script>
+    </body>
+</html>
