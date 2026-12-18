@@ -15,7 +15,7 @@ game.intro = 0;
 pressed.add('KeyK');
 spawn(282, 564, 0, 0, 15, 'snow');
 step(10);
-assert(game.p.dash > 0 && game.p.hp === 2, 'El dash permite recibir daño');
+assert(game.p.dash > 0 && game.p.hp === 4, 'El dash permite recibir daño');
 togglePause();
 const before = game.elapsed;
 frame(20);

@@ -11,7 +11,7 @@ let report = [],
   fail = [];
 for (let dif of ['easy', 'normal', 'hard']) {
   $('difficulty').value = dif;
-  for (let i = 0; i < 5; i++) for (let phase = 1; phase <= (dif === 'hard' ? 4 : 3); phase++) for (let n of phase === 4 ? [5] : [0, 1, 2, 3, ...(phase === 3 ? [4] : []), ...(dif === 'hard' ? [5] : [])]) {
+  for (let i = 0; i < 5; i++) for (let phase = 1; phase <= (dif === 'hard' ? 4 : 3); phase++) for (let n of phase === 4 ? [5] : [0, 1, 2, 3, 6, ...(phase === 3 ? [4] : []), ...(dif === 'hard' ? [5] : [])]) {
     let ok = false;
     for (let trial = 0; trial < 260 && !ok; trial++) {
       start(i);
@@ -33,7 +33,7 @@ for (let dif of ['easy', 'normal', 'hard']) {
         const p = game.p;
         let danger = game.hazards.find(h => h.vx && (p.x - h.x) / h.vx > -.08 && (p.x - h.x) / h.vx < .34 && h.y > 475);
         keys.clear();
-        if (danger && danger.y === 534) keys.add('KeyS');else if (danger) pressed.add('Space');
+        if (danger && (danger.kind==='hat' || danger.y === 534)) keys.add('KeyS');else if (danger) pressed.add('Space');
         if (trial && k % 4 === 0) dir = Math.floor(Math.random() * 3) - 1;
         if (dir) keys.add(dir === 1 ? 'KeyD' : 'KeyA');
         if (trial > 40 && Math.random() < .14) pressed.add('Space');
@@ -53,5 +53,5 @@ for (let dif of ['easy', 'normal', 'hard']) {
   }
 }
 console.log('Rutas limpias', report.length, 'Fallos', JSON.stringify(fail));
-if (fail.length || report.length !== 215) throw Error('Falta una ruta');
+if (fail.length || report.length !== 260) throw Error('Falta una ruta');
 

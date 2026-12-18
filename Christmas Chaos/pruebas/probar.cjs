@@ -1,12 +1,15 @@
 // Simula solo las interfaces necesarias del navegador para ejecutar la lógica.
 // No evalúa el dibujo CSS, latencia, sonido ni la frecuencia de refresco.
 process.chdir(require('path').join(__dirname, '..'));
-for (const test of ['mecanicas', 'patrones', 'duelos', 'retos']) {
+for (const test of ['ronda1', 'mecanicas', 'patrones', 'duelos', 'retos', 'club']) {
   const fs = require('fs'),
     vm = require('vm'),
     html = fs.readFileSync('index.html', 'utf8');
   let dom = {},
-    data = {};
+    data = test === 'ronda1' ? {
+      chaosCampaign2: JSON.stringify({i: 2, dif: 'hard'}),
+      chaosScores: JSON.stringify(['easy', 'normal', 'hard'].map(difficulty => ({difficulty, score: 350})))
+    } : {};
   const mock = () => ({
     dataset: {},
     children: [],

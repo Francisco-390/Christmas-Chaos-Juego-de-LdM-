@@ -21,14 +21,17 @@ function earn(id) {
 }
 
 function equipment() {
-  return ['Menta', ...(unlocked ? ['Canela'] : []), ...(badges.includes('path') ? ['Cometa'] : [])];
+  return ['Menta', ...(unlocked ? ['Canela'] : []), ...(badges.includes('path') || profile.owned.includes('comet') ? ['Cometa'] : [])];
 }
 $('album').onclick = () => {
   $('badges').replaceChildren();
   for (const [k, v] of Object.entries(rewards)) {
     let ok = badges.includes(k),
       e = el(ok ? 'earned' : 'locked', $('badges'));
-    e.textContent = (ok ? '★  ' : '☆  ') + v;
+    const pin = el('',e,'img');
+    pin.src = 'assets/' + (ok ? levels[k]?.sprite || ({mini:'p17',flight:'sleigh',path:'imp',perfect:'reloj4',parry:'pink',night:'p24',tutorial:'ginger'})[k] || 'p8' : 'cage') + '.webp';
+    pin.alt = '';
+    el('',e,'span').textContent = v;
   }
   show('collection');
 };
@@ -45,6 +48,7 @@ function walk(i) {
   g.style.setProperty('--direction',destination < from ? -1 : 1);
   g.className = 'ginger run';
   for (let node of $('choices').children) node.classList.toggle('chosen', node === target);
+  say('route', levels[destination].name + ' · ' + signatures[destination].tip);
   say('duel', 'Jugar · ' + levels[destination].boss);
   clearTimeout(walk.timer);
   walk.timer = setTimeout(() => {g.className = 'ginger idle';g.style.setProperty('--direction',1)}, 550);
@@ -81,13 +85,16 @@ function side(mode) {
     p = g.p,
     b = g.boss;
   g.mode = mode;
+  g.charm = '';
+  g.d = difficulties[g.dif];
+  p.hp = p.maxhp = g.d.health;
   g.title = extraNames[mode];
   g.intro = 1.35;
   g.step = 0;
   g.scroll = 0;
   if (mode === 'tutorial') {
     g.d = difficulties.easy;
-    p.hp = p.maxhp = 3;
+    p.hp = p.maxhp = g.d.health;
   }
   if (mode === 'flight') {
     p.y = 420;
@@ -114,6 +121,7 @@ function side(mode) {
 }
 
 function replay() {
+  if (game.event) return launch(game.event, game.event === 'rush' ? 0 : level);
   if (game.mini) return beginMini();
   if (game.mode) return side(game.mode);
   start(level, campaign, game.chapterCarry);
@@ -122,6 +130,7 @@ function replay() {
 
 function practice(g, p) {
   const text = ['Camina con A o D hasta la derecha', 'Salta con Espacio', 'Pulsa K para impulsarte', 'Mantén J para disparar', 'Salta y vuelve a pulsar salto junto al caramelo rosa', 'Pulsa L para lanzar tu especial'];
+  if (g.step === 4 && g.bells.length && Math.abs(g.bells[0].x-p.x)>230) g.bells[0].x=p.x;
   if (g.step === 4 && !p.dash && !g.bells.length) g.bells.push({
     x: p.x,
     y: GROUND - 152,
@@ -220,8 +229,12 @@ function parry(g, p) {
     if (a.life > 0 && Math.hypot(a.x - p.x, a.y - p.y + 44) < 83) {
       a.life = 0;
       p.vy = -525;
+      poseFor(p,'parry',.33);
       p.buffer = 0;
       p.charge = Math.min(100, p.charge + 47);
+      g.toast = '¡Rebote!  +47 de energía';
+      g.toastTime = .65;
+      tone(880,.2,sfxVol*.12,'sine',1320);
       g.parries = (g.parries || 0) + 1;
       g.score += Math.round(150 * g.d.mult);
       earn('parry');
@@ -239,7 +252,7 @@ function bonusResults(g, won) {
   if (!g.mode && g.dif === 'hard') progress = b.secret ? .8 + progress * .2 : progress * .8;
   $('distance').hidden = won;
   $('distance').value = progress;
-  if (won) {
+  if (won && g.event !== 'secret') {
     earn(g.mode || String(level));
     if (!g.hits && !g.mode) earn('perfect');
     if (b.secret) earn('night');

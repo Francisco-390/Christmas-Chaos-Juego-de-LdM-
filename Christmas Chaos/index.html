@@ -8,6 +8,7 @@
         <link rel="stylesheet" href="style.css">
         <link rel="stylesheet" href="ginger.css">
         <link rel="stylesheet" href="stage.css">
+        <link rel="stylesheet" href="cartel.css">
     </head>
     <body>
         <div id="loading">Christmas Chaos <progress id="load" max="1">
@@ -36,6 +37,7 @@
                         <div id="pose" class="ginger idle">
                         </div>
                     </div>
+                    <div id="partner" hidden><div id="partnerPose" class="ginger idle"></div></div>
                     <div id="effects">
                     </div>
                 </div>
@@ -71,6 +73,7 @@
                         </span>
                     </div>
                 </div>
+                <div id="modeBar" hidden></div>
                 <p id="call" role="status">
                 </p>
                 <div id="slate">
@@ -85,9 +88,9 @@
             <header id="top">
                 <div class="brand">✦ CHRISTMAS CHAOS</div>
                 <div class="tools">
-                    <button id="sound" title="Silenciar sonido" aria-label="Silenciar sonido">♫</button>
-                    <button id="full" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
-                    <button id="pause" title="Pausa" aria-label="Pausa" hidden>II</button>
+                    <button id="sound" title="Silenciar sonido" aria-label="Silenciar sonido">Sonido</button>
+                    <button id="full" title="Pantalla completa" aria-label="Pantalla completa">Pantalla</button>
+                    <button id="pause" title="Pausa" aria-label="Pausa" hidden>Pausa</button>
                 </div>
             </header>
             <section id="story" class="screen" hidden>
@@ -106,36 +109,99 @@
                 </article>
             </section>
             <section id="home" class="screen home" hidden>
-                <div class="home-art">
-                    <img class="villain-art" src="assets/krampus.webp" alt="">
-                    <img class="hero-art" src="assets/ginger.webp" alt="">
-                </div>
+                <button id="hiddenStar" aria-label="Estrella del cartel"></button>
                 <div class="hero-copy">
-                    <h1>
-                        <span>Christmas</span>
-                        <strong>CHAOS</strong>
-                    </h1>
+                    <h1>Christmas Chaos</h1>
                     <p class="subtitle">La estrella rota</p>
                     <nav>
                         <button class="primary" id="continue" hidden>Continuar</button>
                         <button class="primary" id="new">Nueva aventura</button>
                         <button data-open="select">Mapa de duelos</button>
-                        <button id="mini">Fábrica de canela</button>
+                        <button data-open="club">Club de Ginger</button>
                         <button data-open="help">Cómo jugar</button>
-                        <button id="tutorial">Tutorial jugable</button>
-                        <button id="album">Logros</button>
-                        <button data-open="ranking">Récords</button>
                         <button data-open="settings">Ajustes</button>
+                    </nav>
+                </div>
+            </section>
+            <section id="club" class="screen panel-screen" hidden>
+                <div class="panel">
+                    <button class="back" data-open="home">Volver</button>
+                    <h2>Club de Ginger</h2>
+                    <div class="bill">
+                        <button class="primary" data-open="arcade">Salón de retos</button>
+                        <button data-open="store">Tienda y vestuario</button>
+                        <button data-open="book">Mi cuaderno</button>
+                        <button data-open="credits">Créditos</button>
+                        <button data-open="jukebox">Música y dibujos</button>
+                        <button data-open="select">Mapa de duelos</button>
+                        <button id="tutorial">Tutorial jugable</button>
+                        <button id="mini">Fábrica de canela</button>
+                        <button id="album">Álbum de logros</button>
+                        <button data-open="ranking">Récords</button>
                         <button id="repeat">Ver prólogo</button>
                         <a class="galleryLink" href="galeria.html">Animaciones</a>
-                    </nav>
+                    </div>
+                </div>
+            </section>
+            <section id="arcade" class="screen panel-screen" hidden>
+                <div class="panel">
+                    <button class="back" data-open="club">Volver</button>
+                    <h2>Salón de retos</h2>
+                    <label class="setting">Guardián <select id="rival"></select></label>
+                    <label class="setting">Dificultad <select id="arcDifficulty"><option value="easy">Fácil</option><option value="normal" selected>Normal</option><option value="hard">Pesadilla</option></select></label>
+                    <div class="bill">
+                        <button id="rush">Cinco seguidos</button>
+                        <button id="timed">Contrarreloj</button>
+                        <button id="duo">Dos jugadores</button>
+                        <button id="challenge">A un corazón</button>
+                        <button id="mirror">Noche polar</button>
+                        <button id="secret" disabled>Reloj secreto</button>
+                    </div>
+                    <p id="secretHint"></p>
+                    <details open><summary>Ensayar un ataque</summary>
+                    <label class="setting">Ataque <select id="pattern"></select></label>
+                    <label class="setting">Fase <select id="actPractice"><option value="1">I</option><option value="2">II</option><option value="3">III</option></select></label>
+                    <label class="setting">Ver colisiones <input type="checkbox" id="boxes" checked></label>
+                    <button id="train">Practicar sin perder vidas</button></details>
+                    <p>En Cinco seguidos, conserva tus corazones de un duelo al siguiente. En Contrarreloj tienes 75 segundos. En Noche polar el escenario se oscurece por intervalos.</p>
+                    <p>Dos jugadores comparten vidas en un teclado. La segunda galleta usa F y H para moverse, T para saltar, G para agacharse, V para disparar y B para el impulso.</p>
+                </div>
+            </section>
+            <section id="store" class="screen panel-screen" hidden>
+                <div class="panel"><button class="back" data-open="club">Volver</button><h2>Tienda de canela</h2>
+                    <p id="wallet"></p><div id="shelves"></div>
+                    <p>Gana monedas venciendo en duelos. Las compras de trajes y amuletos se equipan al comprarlas. Las armas se cambian con I. Los retos competitivos desactivan los amuletos.</p>
+                </div>
+            </section>
+            <section id="book" class="screen panel-screen" hidden>
+                <div class="panel"><button class="back" data-open="club">Volver</button><h2>Mi cuaderno</h2>
+                    <p id="totals"></p><div id="bests"></div><p id="eggHint">Dicen que la estrella del cartel guarda un secreto.</p>
+                </div>
+            </section>
+            <section id="jukebox" class="screen panel-screen" hidden>
+                <div class="panel">
+                    <button class="back" data-open="club">Volver</button>
+                    <h2>El gramófono</h2>
+                    <p>Elige una cara del disco para ver sus ilustraciones y escuchar su melodía. Puedes ajustar el volumen en Ajustes.</p>
+                    <div id="discs" class="bill"></div>
+                    <div id="showcase"></div><p id="trackTitle"></p>
+                    <button id="stopDisc">Detener música</button>
+                </div>
+            </section>
+            <section id="credits" class="screen panel-screen" hidden>
+                <div class="panel"><button class="back" data-open="club">Volver</button>
+                    <div class="roll"><h2>Fin de la función</h2><img src="assets/reloj4.webp" alt="">
+                    <p>Dirección y proyecto original</p><h3>Francisco Martínez Berzal</h3>
+                    <p>Programación, arte adicional y música sintetizada con ayuda de ChatGPT y Codex.</p>
+                    <p>Rotulación de interfaz · Fraunces</p><h3>¡Gracias por jugar!</h3></div>
+                    <button data-open="home">Volver al cartel</button>
                 </div>
             </section>
             <section id="workshop" class="screen panel-screen" hidden>
                 <div class="panel">
                     <button class="back" data-open="home">‹ Volver</button>
                     <h2>Fábrica de canela</h2>
-                    <p class="muted">Premio ✦ Escopeta de canela</p>
+                    <p class="muted">Normal · 3 vidas · Premio ✦ Escopeta de canela</p>
                     <p id="round">
                     </p>
                     <button class="primary" id="strike">Entrar en la fábrica</button>
@@ -162,6 +228,7 @@
                         <div class="ginger idle" id="walker">
                         </div>
                     </div>
+                    <p id="route"></p>
                     <div class="excursions">
                         <button id="path">Plataformas · Los puentes</button>
                         <button class="primary" id="duel">Jugar</button>
@@ -169,9 +236,9 @@
                     </div>
                     <div class="select-bottom">
                         <label>Dificultad <select id="difficulty">
-                                <option value="easy">Fácil</option>
-                                <option value="normal" selected>Normal</option>
-                                <option value="hard">Difícil · Pesadilla</option>
+                                <option value="easy">Fácil · 5 vidas</option>
+                                <option value="normal" selected>Normal · 3 vidas</option>
+                                <option value="hard">Difícil · Pesadilla · 2 vidas</option>
                             </select>
                         </label>
                         <button id="campaign" class="primary">Aventura completa ✦</button>
@@ -255,6 +322,10 @@
                     </label>
                     <label class="setting">Reducir destellos y movimiento <input id="reduce" type="checkbox">
                     </label>
+                    <label class="setting">Velocidad <select id="tempo"><option value="1">100 %</option><option value="0.85">85 %</option><option value="0.7">70 %</option></select></label>
+                    <label class="setting">Contraste de peligros <input id="contrast" type="checkbox"></label>
+                    <label class="setting">Ayuda de esquiva en Fácil <input id="assist" type="checkbox"></label>
+                    <details><summary>Configurar teclado</summary><div id="binds"></div><button id="defaults">Restaurar controles</button></details>
                     <button class="primary" data-open="home">Guardar y volver</button>
                 </div>
             </section>
@@ -263,6 +334,7 @@
                     <h2>Entreacto</h2>
                     <p>Ginger se toma un respiro.</p>
                     <button id="resume" class="primary">Continuar</button>
+                    <button id="leaveArcade" data-open="arcade" hidden>Volver a retos</button>
                     <button id="restart">Reintentar</button>
                     <button data-open="home">Menú principal</button>
                 </div>
@@ -270,7 +342,7 @@
             <section id="epilogue" class="screen" hidden>
                 <img src="assets/p8.webp" alt="Estrella restaurada">
                 <h2>Una luz en cada casa</h2>
-                <p>Al encajar el último trozo, Ginger vio el trineo sobre los tejados. En la última ventana del valle, alguien le había dejado una taza de leche.</p>
+                <p id="ending">Al encajar el último trozo, Ginger vio el trineo sobre los tejados. En la última ventana del valle, alguien le había dejado una taza de leche.</p>
                 <button id="endFilm" class="primary">Ver puntuación</button>
             </section>
             <section id="result" class="screen panel-screen" hidden>
@@ -290,6 +362,8 @@
                         <button id="saveScore">Guardar récord</button>
                     </div>
                     <button id="next" class="primary" hidden>Siguiente combate</button>
+                    <button id="returnArcade" data-open="arcade" hidden>Otros retos</button>
+                    <button id="rollEnd" data-open="credits" hidden>Ver créditos</button>
                     <button id="retry">Volver a jugar</button>
                     <button data-open="home">Menú principal</button>
                 </div>
@@ -311,12 +385,18 @@
                 </div>
             </div>
         </main>
+        <script src="js/jefes/escarcha.js"></script>
+        <script src="js/jefes/abeto.js"></script>
+        <script src="js/jefes/cascabel.js"></script>
+        <script src="js/jefes/resorte.js"></script>
+        <script src="js/jefes/krampus.js"></script>
         <script src="js/game.js">
         </script>
         <script src="js/view.js">
         </script>
         <script src="js/extra.js">
         </script>
+        <script src="js/club.js"></script>
         <script src="js/start.js">
         </script>
     </body>

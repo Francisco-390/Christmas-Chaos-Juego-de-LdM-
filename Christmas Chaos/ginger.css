@@ -2,9 +2,9 @@
 
 .ginger.idle {
     background-image: url(assets/idle.webp);
-    background-size: 100% 100%;
-    animation: respira 1.65s ease-in-out infinite;
-    --frames: 1;
+    background-size: 400% 100%;
+    animation: parpadeo 3.2s steps(1) infinite;
+    --frames: 4;
 }
 
 .ginger.start {
@@ -93,37 +93,37 @@
 
 .ginger.hurt {
     background-image: url(assets/hurt.webp);
-    background-size: 500% 100%;
-    animation: once 0.24s steps(4) forwards;
-    --frames: 5;
+    background-size: 400% 100%;
+    animation: once 0.24s steps(3) forwards;
+    --frames: 4;
 }
 
 .ginger.special {
     background-image: url(assets/special.webp);
-    background-size: 900% 100%;
-    animation: once 0.49s steps(8) forwards;
-    --frames: 9;
+    background-size: 400% 100%;
+    animation: once 0.49s steps(3) forwards;
+    --frames: 4;
 }
 
 .ginger.win {
     background-image: url(assets/win.webp);
-    background-size: 100% 100%;
-    animation: celebra .62s ease-in-out infinite;
-    --frames: 1;
+    background-size: 400% 100%;
+    animation: cycle .76s steps(4) infinite, celebra .76s ease-in-out infinite;
+    --frames: 4;
 }
 
 .ginger.lose {
     background-image: url(assets/lose.webp);
-    background-size: 500% 100%;
-    animation: once 0.78s steps(4) forwards;
-    --frames: 5;
+    background-size: 400% 100%;
+    animation: once 0.78s steps(3) forwards;
+    --frames: 4;
 }
 
 .ginger.kneel {
     background-image: url(assets/kneel.webp);
-    background-size: 300% 100%;
-    animation: once 0.12s steps(2) forwards;
-    --frames: 3;
+    background-size: 400% 100%;
+    animation: once .16s steps(3) forwards;
+    --frames: 4;
 }
 
 .ginger.crouch {
@@ -136,22 +136,22 @@
 .ginger.lowshot {
     background-image: url(assets/lowshot.webp);
     background-size: 100% 100%;
-    animation: retroceso .13s ease-out infinite;
+    animation: retroceso .13s ease-out;
     --frames: 1;
 }
 
 .ginger.crawl {
     background-image: url(assets/crawl.webp);
-    background-size: 100% 100%;
-    animation: pasoBajo .36s ease-in-out infinite;
-    --frames: 1;
+    background-size: 800% 100%;
+    animation: cycle .64s steps(8) infinite;
+    --frames: 8;
 }
 
 .ginger.rise {
     background-image: url(assets/rise.webp);
-    background-size: 300% 100%;
-    animation: once 0.12s steps(2) forwards;
-    --frames: 3;
+    background-size: 400% 100%;
+    animation: once .16s steps(3) forwards;
+    --frames: 4;
 }
 
 
@@ -163,11 +163,11 @@
 @keyframes respira {
     50% { transform: scale(1.012,.98) rotate(-.65deg); }
 }
-@keyframes pasoBajo {
-    0%,100% { transform: rotate(-1deg); }
-    30% { transform: translate(2px,-3px) rotate(1deg); }
-    62% { transform: translate(-1px,0) rotate(1.8deg); }
+/* El retroceso y los pies se animan en paralelo. */
+#player.firing .ginger.crawl {
+    animation: cycle .64s steps(8) infinite, retroceso .085s ease-out;
 }
+.reduced #player.firing .ginger.crawl { animation: cycle .64s steps(8) infinite; }
 @keyframes retroceso {
     30% { transform: translate(-3px,-1px) rotate(-2deg); }
 }
@@ -181,7 +181,7 @@
 }
 .ginger.dash { transform: skewX(-10deg) translateX(7px); }
 .ginger.up { transform-origin: 54% 88%; }
-.ginger.runshot::after, #player.firing .ginger.run::after {
+.ginger.runshot::after, #player.firing .ginger:is(.run,.crawl,.lowshot)::after {
     content: "";
     position: absolute;
     top: 57px;
@@ -198,7 +198,24 @@
     30% { opacity: 1; transform: scale(1.2); }
     90%,100% { opacity: 0; transform: scale(.6); }
 }
-.reduced #player.firing .ginger.run::after { display:none; }
-.reduced .ginger:is(.idle,.crouch,.lowshot,.win,.crawl,.up,.diagonal) { animation: none; }
+#player.firing .ginger:is(.crawl,.lowshot)::after { left: 149px; top: 95px; }
+.reduced #player.firing .ginger:is(.run,.crawl,.lowshot)::after { display:none; }
+.reduced .ginger:is(.idle,.crouch,.lowshot,.win,.up,.diagonal) { animation: none; }
 #player.footAir::before { opacity: 0; }
 #walker { transform-origin: 50% 90%; }
+@keyframes parpadeo {
+    0%, 74% {background-position:0 0}
+    37% {background-position:33.333333% 0}
+    41% {background-position:100% 0}
+    61% {background-position:66.666667% 0}
+}
+.ginger.parry {
+    background-image: url(assets/parry.webp);
+    background-size: 400% 100%;
+    animation: once .32s steps(3) forwards;
+    --frames: 4;
+}
+.reduced .ginger.parry {
+    background-position: 100% 0;
+    animation: none;
+}

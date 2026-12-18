@@ -1,4 +1,11 @@
 'use strict';
+// Compatibilidad con visores integrados que aún no incluyen replaceChildren.
+if (typeof Element !== "undefined" && !Element.prototype.replaceChildren) {
+  Element.prototype.replaceChildren = function (...nodes) {
+    this.textContent = "";
+    this.append(...nodes);
+  };
+}
 
 const $ = id => document.getElementById(id);
 const W = 1280,
@@ -50,6 +57,8 @@ const levels = [{
 }];
 const finales = ['Ventisca blanca', 'Raíces en fuga', 'Tren sin frenos', 'El telón de cajas', 'Las puertas del invierno'];
 levels.forEach((l, i) => l.attacks.push(finales[i], ['Nieve negra', 'La poda', 'Relevo nocturno', 'Doble fondo', 'El último eslabón'][i]));
+const signatures = [escarcha, abeto, cascabel, resorte, krampus];
+levels.forEach((l,i) => l.attacks.push(signatures[i].title));
 const keys = new Set(),
   pressed = new Set();
 let screen = 'home',
@@ -64,14 +73,14 @@ let screen = 'home',
   finished = false;
 const difficulties = {
   easy: {
-    health: 3,
+    health: 5,
     speed: 1,
     delay: 1,
     damage: 1,
     mult: 1
   },
   normal: {
-    health: 2,
+    health: 3,
     speed: 1.22,
     delay: .79,
     damage: .9,
@@ -90,7 +99,7 @@ const modes = {
   easy: 'Fácil',
   normal: 'Normal',
   hard: 'Pesadilla',
-  legacy: 'Tranquila · archivo'
+  legacy: 'Histórico · Tranquila'
 };
 const migrate = k => ({
   normal: 'easy',
@@ -146,7 +155,8 @@ function settings() {
     muted
   });
   $('game').classList.toggle('reduced', reduce);
-  $('sound').textContent = muted ? '♪̸' : '♫';
+  $('sound').classList.toggle('mutedIcon', muted);
+  $('sound').textContent = muted ? 'Sin sonido' : 'Sonido';
 }
 settings();
 let ac,
@@ -155,7 +165,7 @@ let ac,
 
 function audio() {
   try {
-    ac ??= new (window.AudioContext || window.webkitAudioContext)();
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state === 'suspended') ac.resume().catch(() => {});
   } catch {}
 }
@@ -216,9 +226,9 @@ function music(dt) {
   musicTimer -= dt;
   if (musicTimer > 0) return;
   const combat = active,
-    step = combat ? game.mini ? .166 : .196 - level * .006 - (game.boss.phase - 1) * .012 : .25;
+    step = screen==='jukebox' ? .196-jukeboxTrack*.006 : combat ? game.mini ? .166 : .196 - level * .006 - (game.boss.phase - 1) * .012 : .25;
   musicTimer = step * (beat % 2 === 0 ? 1.18 : .82);
-  const band = combat ? level : 0;
+  const band = screen==='jukebox' ? jukeboxTrack : combat ? level : 0;
   const seq = [[0, 7, 10, 9, 7, 3, 5, 7, 0, 3, 7, 12, 10, 7, 5, 3], [7, 10, 11, 14, 12, 9, 5, 2, 4, 7, 11, 9, 5, 4, 2, 0], [0, 0, 7, 7, 8, 7, 3, 2, 0, 12, 12, 10, 8, 7, 5, 3], [12, 8, 5, 1, 7, 4, 0, 7, 11, 14, 12, 7, 6, 3, 2, -1], [0, 1, 3, 7, 6, 3, 1, -2, 0, 7, 6, 12, 8, 6, 3, 1]][band],
     bass = [[131, 131, 156, 175], [147, 196, 165, 220], [110, 147, 165, 110], [123, 165, 185, 139], [98, 104, 87, 123]][band];
   const root = bass[Math.floor(beat / 16) % 4],
@@ -229,9 +239,17 @@ function music(dt) {
     tone(root * 2 * 1.189, .13, musicVol * .019, 'triangle');
     tone(root * 3, .13, musicVol * .018, 'triangle');
   }
-  if (combat && beat % 4 === 0) tone(125, .14, musicVol * .092, 'sine', 39);
+  if ((combat || screen==='jukebox') && beat % 4 === 0) tone(125, .14, musicVol * .092, 'sine', 39);
   if (combat && beat % 8 === 5) tone(root * 3, .16, musicVol * .024, 'square', root * 2.99);
   if (beat % 2) tone(2100, .035, musicVol * .009, 'square', 1200);
+  // Segunda voz y respuesta instrumental al final de cada frase.
+  const melody = root * Math.pow(2, note / 12);
+  const solo = ['sine','triangle','square','triangle','sawtooth'][band];
+  if (beat % 8 === 6 || (combat && game.boss.phase >= 3 && beat % 2 === 0)) {
+    tone(melody * 3, step * 1.2, musicVol * .017, solo, melody * 3.02, step * .43);
+    tone(root * 4, step * .75, musicVol * .013, 'sine', root * 4, step * .85);
+  }
+  if (beat % 16 === 15) tone(root, .17, musicVol * .053, 'triangle', root * .5);
   beat++;
 }
 
@@ -241,6 +259,7 @@ function show(id) {
     $('campaign').textContent = 'Aventura completa ✦';
   }
   if (id === 'home') refreshHome();
+  visit(id);
   screen = id;
   document.body.dataset.view = id;
   $('world').classList.toggle('freeze', id === 'paused');
@@ -259,6 +278,7 @@ function show(id) {
   keys.clear();
   pressed.clear();
 }
+document.querySelectorAll('button').forEach(button => button.addEventListener('pointerenter', () => { if (!active && ac) tone(530,.065,sfxVol*.042,'triangle',760); }));
 document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
   audio();
   fx('click');
@@ -308,12 +328,13 @@ window.addEventListener('keydown', e => {
     return;
   }
   if (['INPUT', 'SELECT'].includes(document.activeElement?.tagName)) return;
-  if (controlCodes.includes(e.code) && (active || e.code === 'Escape')) e.preventDefault();
-  if (!keys.has(e.code)) pressed.add(e.code);
-  keys.add(e.code);
+  const key = mapped(e.code);
+  if (controlCodes.includes(key) && (active || e.code === 'Escape')) e.preventDefault();
+  if (!keys.has(key)) pressed.add(key);
+  keys.add(key);
   if (e.code === 'Escape' && !e.repeat && active) togglePause();
 });
-window.addEventListener('keyup', e => keys.delete(e.code));
+window.addEventListener('keyup', e => keys.delete(mapped(e.code)));
 window.addEventListener('blur', () => {
   keys.clear();
   pressed.clear();
@@ -335,8 +356,10 @@ document.querySelectorAll('[data-key]').forEach(b => {
 });
 let padOld = new Set();
 
+// QtWebEngine 5 puede fallar en equipos sin lector de mandos.
+const supportsPad = !String(navigator.userAgent).includes('QtWebEngine/5.');
 function pollPad() {
-  const p = navigator.getGamepads?.()[0];
+  const p = supportsPad && Array.from(navigator.getGamepads?.() || []).find(Boolean);
   let now = new Set();
   if (p) {
     if (p.axes[0] < -.35 || p.buttons[14]?.pressed) now.add('ArrowLeft');
@@ -363,6 +386,7 @@ const down = (...ks) => ks.some(k => keys.has(k)),
 function start(i, all = false, carry = null) {
   audio();
   level = i;
+  beat = musicTimer = 0;
   campaign = all;
   finished = false;
   scoreSaved = false;
@@ -432,6 +456,7 @@ function start(i, all = false, carry = null) {
     marks: [],
     trails: []
   };
+  outfit(game);
   resetView();
   if (all) writeStorage('chaosCampaign4', {
     i,
@@ -473,6 +498,12 @@ function burst(x, y, color, n = 12) {
 function hurt() {
   const p = game.p;
   if (p.inv > 0 || game.over) return;
+  if (game.event === 'train') {
+    game.hits++;
+    p.inv = .65;
+    fx('hit');
+    return;
+  }
   p.hp--;
   gStop(.075);
   p.stun = .26;
@@ -489,6 +520,10 @@ function hurt() {
 
 function finish(won) {
   if (finished) return;
+  if (won && game.event === 'rush' && level < 4) {
+    launch('rush', level+1, game);
+    return;
+  }
   finished = true;
   if (won && campaign && level === 4) writeStorage("chaosCampaign4", false);
   let g = game,
@@ -529,6 +564,7 @@ function finish(won) {
   $('saveScore').textContent = 'Guardar récord';
   $('retry').textContent = 'Reintentar · R';
   bonusResults(g, won);
+  account(g, won, total);
   show(won && campaign && level === 4 ? 'epilogue' : 'result');
 }
 $('saveScore').onclick = () => {
@@ -539,7 +575,8 @@ $('saveScore').onclick = () => {
     name: $('nickname').value.trim().slice(0, 20) || 'Ginger',
     score: g.score,
     time: g.priorTime + g.elapsed,
-    mode: g.title || (campaign ? 'Aventura' : levels[level].name),
+    mode: (g.title || (campaign ? 'Aventura' : levels[level].name)) +
+      (g.rate!==1 || g.helped || g.charm ? ' · personalizado' : ''),
     difficulty: g.dif
   });
   items.sort((a, b) => b.score - a.score || a.time - b.time);
@@ -613,6 +650,18 @@ function spawn(x, y, vx, vy, r, kind, extra = {}) {
     ...extra
   };
   h.art = game.mini ? kind === 'train' ? 13 : 14 : level * 5 + (game.boss.pattern === 5 ? kind === "shadow" ? 0 : 2 : game.boss.pattern);
+  if (!game.mode && !game.mini) {
+    const art = {skate:4, rope:6, root:7, gear:14, army:12, returnable:17,
+      shard:24, horn:22, fist:15, ball:18, bauble:5, ice:4, snow:0};
+    if (game.boss.pattern === 6 || game.boss.pattern === 5) h.art = art[kind] ?? level * 5;
+    if (kind === 'gift' && level === 3) h.art = 17;
+    if (kind === 'train' && level === 2 && game.boss.pattern !== 0) h.art = 13;
+  }
+  if (!game.mode && !game.mini) {
+    h.picture = {rope:'atrezzo5', skate:'atrezzo9', returnable:'atrezzo10', shard:'atrezzo11'}[kind];
+    if (level===4 && game.boss.pattern===0) h.picture='atrezzo8';
+    if (level===0 && kind==='ice') h.picture='atrezzo9';
+  }
   game.hazards.push(h);
   return h;
 }
@@ -693,119 +742,13 @@ function bounce(delay, kind) {
   });
 }
 
+function director() {
+  return signatures[level];
+}
+
 function attack(b) {
-  const n = b.pattern,
-    p = b.phase,
-    more = p > 1,
-    last = p === 3;
-  let duration = 3.45;
-  switch (level * 4 + n) {
-    case 0:
-      lane(0, 'snow');
-      duration = 5.45;
-      break;
-    case 1:
-      lane(0, 'hat', true);
-      duration = 5.2;
-      break;
-    case 2:
-      track(0, 'ice');
-      track(.83, 'ice');
-      if (more) track(1.7, 'ice');
-      break;
-    case 3:
-      game.push = -92;
-      later(2.6, () => game.push = 0);
-      lane(.15, 'gust');
-      if (more) lane(1.4, 'gust', true);
-      duration = 4;
-      break;
-    case 4:
-      bounce(0, 'bauble');
-      if (more) bounce(1.4, 'bauble');
-      break;
-    case 5:
-      lane(0, 'rope');
-      lane(1.18, 'rope');
-      if (last) lane(2.36, 'rope');
-      break;
-    case 6:
-      curtain(0, 'root', 105);
-      curtain(1.14, 'root', 18);
-      if (last) curtain(2.32, 'root', 105);
-      break;
-    case 7:
-      lane(0, 'comet');
-      duration = 4.35;
-      break;
-    case 8:
-      lane(0, 'train', false, false, true);
-      lane(1.36, 'gear', true);
-      break;
-    case 9:
-      bounce(0, 'nut');
-      if (more) bounce(1.5, 'nut');
-      break;
-    case 10:
-      lane(0, 'army', false, false, true);
-      lane(1.22, 'army', false, false, true);
-      if (last) lane(2.44, 'army');
-      duration = 4;
-      break;
-    case 11:
-      lane(0, 'gear', true, true);
-      lane(1.52, 'train', false, true, more);
-      break;
-    case 12:
-      snipe(0, 'fist');
-      snipe(1, 'fist');
-      if (more) snipe(2, 'fist');
-      break;
-    case 13:
-      for (let j = 0; j < 3; j++) {
-        let hole = (b.sequence + j) % 3;
-        for (let k = 0; k < 3; k++) if (k !== hole) column(j * 1.25, 145 + 245 * k, 'box');
-      }
-      duration = 4.4;
-      break;
-    case 14:
-      for (let j = 0; j < 6; j++) column(j * .19, more ? 804 - j * 150 : 50 + j * 150, 'gift');
-      if (last) track(1.55, 'gift');
-      break;
-    case 15:
-      bounce(0, 'ball');
-      bounce(1.17, 'ball');
-      if (more) bounce(2.34, 'ball');
-      break;
-    case 16:
-      lane(0, 'orb', false, false, true);
-      lane(1.97, 'orb', true, true);
-      duration = 4.25;
-      break;
-    case 17:
-      game.push = 128;
-      later(2.8, () => game.push = 0);
-      track(0, 'gift');
-      track(.6, 'gift');
-      snipe(1.28, 'orb', more ? 3 : 1);
-      break;
-    case 18:
-      lane(0, 'horn', false, false, true);
-      lane(1.48, 'horn', false, true);
-      duration = 4.1;
-      break;
-    case 19:
-      game.dark = 2.7;
-      snipe(0, 'orb', 3);
-      snipe(1.1, 'orb', 3);
-      if (more) lane(2, 'orb', false, false, last);
-      duration = 4.35;
-      break;
-  }
-  if (last && [4, 8, 12].includes(level * 4 + n)) {
-    track(2.45, level === 1 ? 'root' : 'gift');
-    duration = 4.55;
-  }
+  const p = b.phase;
+  const duration = b.pattern === 6 ? director().signature(b) : director().patterns[b.pattern](b, p > 1, p === 3);
   if (b.sequence % 2 === 1) game.bells.push({
     x: clamp(game.p.x + 100, 150, 730),
     y: GROUND - 155,
@@ -823,51 +766,31 @@ function finale(b) {
   perform(4);
   b.attackTimer = 5.55 * g.d.delay;
   fx('special');
-  if (level === 0) {
-    // Dos avalanchas que dejan libre un pasillo distinto.
-    for (let j = 0; j < 3; j++) {
-      let gap = [2, 4, 2][j];
-      for (let k = 0; k < 7; k++) if (k !== gap) column(j * 1.35, 47 + k * 126, 'ice');
-    }
-  } else if (level === 1) {
-    // Las raíces persiguen a Ginger y después salen en sentido inverso.
-    for (let j = 0; j < 6; j++) column(j * .24, 64 + 140 * j, 'root');
-    for (let j = 0; j < 6; j++) column(2.4 + j * .24, 764 - 140 * j, 'root');
-  } else if (level === 2) {
-    lane(0, 'train', false, false, true);
-    lane(1.15, 'gear', true);
-    lane(2.42, 'train', false, false, true);
-  } else if (level === 3) {
-    for (let j = 0; j < 3; j++) {
-      let gap = [5, 3, 1][j];
-      for (let k = 0; k < 7; k++) if (k !== gap) column(j * 1.25, 44 + 126 * k, 'gift');
-    }
-  } else {
-    // Una oleada desde cada lateral y un remate dirigido.
-    lane(0, 'orb', false, true);
-    lane(1.84, 'orb', false, false, true);
-    snipe(3.55, 'orb', 3);
-    b.attackTimer = 6 * g.d.delay;
-  }
+  director().finale(b, g);
 }
-
-// Dos ritmos simultáneos para Pesadilla. Los avisos dejan tiempo para cambiar de calle.
 
 function nightmare(b) {
   b.pattern = 5;
   perform(5);
   b.attackTimer = 5.8 * game.d.delay;
-  const kind = ['ice', 'root', 'gear', 'gift', 'orb'][level];
-  track(0, kind);
-  track(.58, kind);
-  lane(.86, 'shadow', false);
-  if (b.secret) {
-    lane(2.12, 'shadow', true);
-    track(2.76, kind);
-  }
+  director().midnight(b);
+}
+
+// Ginger se mueve entre x=46 y x=805. No esperar a que el motor
+// retire objetos que ya han abandonado su zona y no pueden volver.
+function stillDangerous(h) {
+  if (h.rebound) return true;
+  if (h.vx > 0 && h.x - h.r > 805 + 19) return false;
+  if (h.vx < 0 && h.x + h.r < 46 - 19)
+    return ['comet', 'snow', 'hat'].includes(h.kind);
+  return true;
 }
 
 function combat(dt, g, b) {
+  if (g.event === 'train' || g.event === 'secret') {
+    exhibition(dt,g,b);
+    return;
+  }
   g.dark = Math.max(0, (g.dark || 0) - dt);
   let phase = b.secret ? 4 : b.hp / b.max > .65 ? 1 : b.hp / b.max > .32 ? 2 : 3;
   if (phase !== b.phase) {
@@ -880,8 +803,8 @@ function combat(dt, g, b) {
   }
   b.wind = Math.max(0, b.wind - dt);
   b.attackTimer -= dt;
-  // El compás de espera es independiente de los proyectiles que siguen en vuelo.
-  if (b.attackTimer <= 0 && !g.events.length && !g.hazards.length) {
+  // Mantener los avisos pendientes y los rebotes aunque venza el temporizador.
+  if (b.attackTimer <= 0 && !g.events.length && !g.hazards.some(stillDangerous)) {
     if (phase === 4 || g.dif === 'hard' && b.sequence % 4 === 2 && !(phase === 3 && !b.finalUsed)) {
       b.sequence++;
       nightmare(b);
@@ -892,9 +815,9 @@ function combat(dt, g, b) {
       return;
     }
     if (!b.deck?.length) {
-      let deck = [0, 1, 2, 3];
+      let deck = [0, 6, 1, 2, 3];
       if (b.sequence) {
-        for (let j = 3; j > 0; j--) {
+        for (let j = deck.length - 1; j > 0; j--) {
           let k = Math.floor(Math.random() * (j + 1));
           [deck[j], deck[k]] = [deck[k], deck[j]];
         }
@@ -918,8 +841,8 @@ function fire(g, p) {
   p.shootCD = seek ? .205 : spread ? .49 : .13;
   p.recoil = .14;
   g.fired++;
-  const x = p.x + p.face * (p.aim ? 27 : p.vx && !p.duck ? 58 : 50),
-    y = p.y - (p.duck ? 29 : p.aim ? 85 : 55);
+  const x = p.x + p.face * (p.aim ? 27 : p.vx || p.duck ? 58 : 50),
+    y = p.y - (p.duck ? 45 : p.aim ? 85 : 55);
   for (let j = spread ? -2 : 0; j <= (spread ? 2 : 0); j++) {
     let speed = spread ? 820 : 920;
     g.shots.push({
@@ -931,7 +854,7 @@ function fire(g, p) {
       r: spread ? 10 : 8,
       spread,
       seek,
-      damage: seek ? 2.45 : spread ? 3.05 : 2.1
+      damage: seek ? 2.85 : spread ? 3.05 : 2.1
     });
   }
   if (spread) {
@@ -964,19 +887,29 @@ function update(dt) {
     }
   } else {
     g.elapsed += dt;
+    if (clubStep(g,dt)) return;
     for (let k of ['inv', 'dashCD', 'shootCD', 'dash', 'recoil']) p[k] = Math.max(0, (p[k] || 0) - dt);
     if (p.vx && p.y === GROUND && Math.floor(g.elapsed / .32) !== p.lastStep) {
       p.lastStep = Math.floor(g.elapsed / .32);
       spark(p.x - p.face * 19, p.y - 4, '#e7d3b1', 1);
+    }
+    if (g.ice) g.ice = Math.max(0, g.ice - dt);
+    if (g.branch) {
+      const a = g.branch;
+      a.age += dt;
+      a.y = GROUND - 95 * clamp(Math.min(a.age*2, (4.45-a.age)*2), 0, 1);
+      if (a.age >= 4.45) { g.branch = null; g.grounded = false; }
     }
     const move = Number(down('KeyD', 'ArrowRight')) - Number(down('KeyA', 'ArrowLeft'));
     let oldDuck = p.duck,
       oldFace = p.face,
       wasMoving = !!p.vx;
     p.duck = down('KeyS', 'ArrowDown') && (p.y >= GROUND - 1 || g.grounded) && !p.dash;
+    if (p.duck) p.aim = 0;
     if (!p.dash) p.face = move || 1;
     if (g.mini || down('KeyU')) p.face = 1;
-    if (oldDuck !== p.duck) poseFor(p, p.duck ? 'kneel' : 'rise', .12);else if (oldFace !== p.face) poseFor(p, 'turn', .12);else if (!wasMoving && move) poseFor(p, 'start', .1);
+    if (oldDuck !== p.duck) poseFor(p, p.duck ? 'kneel' : 'rise', .16);
+    else if (!p.duck && oldFace !== p.face) poseFor(p, 'turn', .12);else if (!p.duck && !wasMoving && move) poseFor(p, 'start', .1);
     if (g.grounded || p.y >= GROUND - .1 && g.mode !== 'path') p.coyote = .105;else p.coyote -= dt;
     if (tap('Space', 'KeyW') && g.mode !== 'flight') {
       p.buffer = .12;
@@ -990,18 +923,28 @@ function update(dt) {
     }
     if (tap('KeyK', 'ShiftLeft', 'ShiftRight') && !p.dashCD) {
       p.dash = .155;
-      p.dashCD = .86;
+      p.dashCD = g.charm === 'pepper' ? 1.11 : .86;
+      if (g.charm === 'dash') p.inv = Math.max(p.inv,.065);
       p.dir = move || p.face;
       p.duck = false;
       fx('dash');
       burst(p.x, p.y - 35, '#f9d79c', 12);
     }
     p.vx = p.dash ? p.dir * 930 : move * (p.duck ? 145 : 364);
+    if (g.ice && !p.dash && !p.duck && p.y === GROUND) {
+      p.vx = (p.slide || 0) + clamp(p.vx - (p.slide || 0), -1850*dt, 1850*dt);
+    }
+    p.slide = p.dash ? 0 : p.vx;
     if (g.mode === 'path') platform(dt, g, p, move);else {
       p.x = clamp(p.x + (p.vx + (g.push || 0)) * dt, 46, g.mini ? 1025 : 805);
       if (g.mode === 'flight') fly(dt, g, p, b);else {
         p.vy += 1750 * dt;
         p.y += p.vy * dt;
+        if (g.branch) {
+          const a = g.branch;
+          g.grounded = p.vy >= 0 && Math.abs(p.x-a.x) < 100 && p.y >= a.y && p.y-a.y < 15;
+          if (g.grounded) { p.y = a.y; p.vy = 0; }
+        }
         if (p.y >= GROUND) {
           if (p.vy > 250) {
             poseFor(p, 'land', .14);
@@ -1030,7 +973,16 @@ function update(dt) {
       if (p.aurora) {
         p.inv = 3.2;
         p.shield = 3.2;
-      } else b.hp = Math.max(0, b.hp - 30 * g.d.damage);
+      } else {
+        b.hp = Math.max(0, b.hp - 24 * g.d.damage);
+        // Cinco estrellas siguen el arco del bastón. El centro hace más daño.
+        for (let j = -2; j <= 2; j++) {
+          const velocity = 890;
+          const angle = Math.atan2((g.mode === 'flight' ? b.y : GROUND-145) - p.y + 65, b.x - p.x) + j*.14;
+          g.shots.push({x:p.x, y:p.y-65, vx:velocity*Math.cos(angle),vy:velocity*Math.sin(angle),
+            damage:j === 0 ? 6 : 2, life:1.55, star:true, r:14});
+        }
+      }
       b.flash = .2;
       g.shake = .26;
       g.hazards = [];
@@ -1075,6 +1027,14 @@ function update(dt) {
         continue;
       }
       if (g.mode === 'tutorial') continue;
+      const parcel = level===3 && b.pattern===6 && g.hazards.find(h => h.life > 0 && h.kind === 'returnable' &&
+        Math.hypot(s.x-h.x,s.y-h.y) < 38);
+      if (parcel) {
+        s.life = parcel.life = 0;
+        g.shots.push({x:parcel.x,y:parcel.y,vx:740,vy:-52,r:18,life:2,damage:14,parcel:true});
+        fx('bell');
+        continue;
+      }
       if (g.mode === 'flight' ? Math.hypot(s.x - b.x, s.y - b.y) < 93 : s.x > b.x - 118 && s.x < b.x + 120 && s.y > GROUND - 300 && s.y < GROUND - 10) {
         s.life = 0;
         b.hp = Math.max(0, b.hp - s.damage * g.d.damage);
@@ -1087,7 +1047,16 @@ function update(dt) {
       }
     }
     for (const h of g.hazards) {
+      if (h.clock) {
+        const rate = (h.age % 1) < .24 ? .24 : 1.24;
+        h.vx = h.clock * rate;
+      }
       h.x += h.vx * dt;
+      // Trayectorias de ida y vuelta diferenciadas. La chistera sube al girar.
+      if (h.kind==='hat') h.y=GROUND-76-42*Math.pow(Math.sin(Math.PI*clamp(h.x/926,0,1)),2);
+      if (h.kind==='comet') h.y=GROUND-27-12*Math.abs(Math.sin(h.x/83));
+      if (h.kind==='army') h.y=GROUND-27-5*Math.abs(Math.sin(h.age*12));
+      if (h.kind==='gear' && h.vy===0 && h.y<GROUND-62) h.y=GROUND-76-8*Math.abs(Math.sin(h.age*8));
       h.y += h.vy * dt;
       h.vy += h.g * dt;
       h.rot += dt * 3;
@@ -1116,9 +1085,9 @@ function update(dt) {
       if (h.y < -60 || h.y > GROUND + 45 || h.x < -120 || h.x > W + 100) h.life = 0;
       // La colisión se comprueba también durante el dash.
       const dx = Math.max(0, Math.abs(h.x - p.x) - 19),
-        dy = Math.max(0, p.y - (p.duck ? 45 : 77) - h.y, h.y - p.y + 5);
+        dy = Math.max(0, p.y - (p.duck ? 52 : 77) - h.y, h.y - p.y + 5);
       if (h.life <= 0 && h.y > GROUND) impact(h);
-      if (h.life > 0 && dx * dx + dy * dy < h.r * h.r) {
+      if (h.life > 0 && (dx * dx + dy * dy < h.r * h.r || partnerHit(g,h))) {
         hurt();
         h.life = 0;
         impact(h);
@@ -1127,7 +1096,7 @@ function update(dt) {
     }
     for (const bell of g.bells) bell.life -= dt;
     if (g.mode === 'flight' && !g.over && b.hp <= 0) clearSide(g);
-    if (!g.mode && !g.mini && g.dif === 'hard' && b.hp <= 0 && !b.secret && !g.over) {
+    if (!g.mode && !g.mini && !['secret','train'].includes(g.event) && g.dif === 'hard' && b.hp <= 0 && !b.secret && !g.over) {
       b.secret = true;
       b.hp = b.max = Math.ceil(levels[level].hp * .24);
       b.attackTimer = .56;
@@ -1136,11 +1105,12 @@ function update(dt) {
       g.events = [];
       g.marks = [];
       g.shots = [];
-      g.dark = 0;
+      g.dark = g.ice = g.push = 0;
+      g.branch = g.puddle = null; g.grounded = false;
       g.toast = '¡Medianoche!';
       g.toastTime = 1.2;
     }
-    if (!g.mode && !g.mini && b.hp <= 0 && !g.over) {
+    if (!g.mode && !g.mini && g.event !== 'train' && b.hp <= 0 && !g.over) {
       g.won = true;
       g.over = 1.6;
       b.dead = true;
@@ -1171,6 +1141,7 @@ function frame(ts) {
     if (pageTime >= 7) advanceStory();
   }
   if (screen === 'play' && game) {
+    dt *= game.rate;
     const steps = Math.max(1, Math.ceil(dt * 120));
     for (let j = 0; j < steps && screen === 'play'; j++) {
       if (game.stop > 0) game.stop -= dt / steps;
@@ -1180,7 +1151,7 @@ function frame(ts) {
       }
     }
   }
-  music(dt);
+  if (screen !== 'jukebox' || jukeboxTrack >= 0) music(dt);
   if (screen === "play") draw();else pressed.clear();
   requestAnimationFrame(frame);
 }
@@ -1251,9 +1222,10 @@ function beginMini() {
     stars: 0,
     sent: 0,
     nextLock: .3,
-    d: difficulties.easy
+    dif: 'normal',
+    d: difficulties.normal
   });
-  g.p.hp = g.p.maxhp = 3;
+  g.charm = ''; g.p.hp = g.p.maxhp = g.d.health;
   $('ice').hidden = true;
   $('special').hidden = true;
 }
@@ -1304,10 +1276,10 @@ function workshop(dt, g, p) {
       vy: 0,
       hp: j < 3 ? 2 : 3
     });
-    g.nextLock = 3.1 - j * .07;
+    g.nextLock = (3.1 - j * .07) * g.d.delay;
     if (j > 0) {
       const low = [1, 3, 4, 7, 9].includes(j),
-        speed = 360 + j * 13;
+        speed = (360 + j * 13) * g.d.speed;
       later(.36, () => cue(.78, {
         x: 1250,
         y: low ? GROUND - 26 : GROUND - 77,
